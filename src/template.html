@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+%%CSP%%
+<title>Arin, a native editor for working with coding agents</title>
+<meta name="description" content="Work with Claude Code, Codex and any agent that speaks the Agent Client Protocol beside your code: follow each step, answer when they ask, review what they changed. Native and <!--if open-->free software.<!--else open-->light.<!--end open-->">
+<meta name="theme-color" content="#02050c">
+<link rel="canonical" href="https://arin.sh/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Arin">
+<meta property="og:title" content="Arin, a native editor for working with coding agents">
+<meta property="og:description" content="Follow each step your coding agents take, answer when they ask and review what they changed, beside your code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arin.sh/">
+<meta property="og:image" content="https://arin.sh/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arin's hummingbird beside the words: An editor for working with coding agents.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://arin.sh/#website","url":"https://arin.sh/","name":"Arin","inLanguage":"en","publisher":{"@id":"https://longrain.io/#organization"}},
+{"@type":"SoftwareApplication","@id":"https://arin.sh/#arin","name":"Arin","url":"https://arin.sh/","description":"A native editor for working with coding agents: Claude Code, Codex and any agent that speaks the Agent Client Protocol.","applicationCategory":"DeveloperApplication","operatingSystem":"macOS 14 or later, on Apple silicon",<!--if open-->"license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,%%RELEASE_LD%%"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},<!--else open-->"creativeWorkStatus":"Coming soon",<!--end open-->"image":"https://arin.sh/og.png","author":{"@id":"https://longrain.io/#organization"}},
+{"@type":"Organization","@id":"https://longrain.io/#organization","name":"Long Rain","legalName":"Long Rain LLC","url":"https://longrain.io/"}]}</script>
+<script>document.documentElement.className="js"</script>
+<style>
+%%CSS%%
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wave" aria-hidden="true"></div>
+
+<header class="wrap">
+  <nav class="rv" aria-label="Main">
+    <a class="brand" href="#top" aria-label="Arin">
+      <svg viewBox="0 0 450.7 200" aria-hidden="true"><path d="%%WORD%%"/></svg>
+    </a>
+    <button type="button" class="more" id="more" aria-expanded="false" aria-controls="links" aria-label="Menu"><i></i></button>
+    <ul id="links">
+      <li><a href="#agents">Agents</a></li>
+      <li><a href="#machines">Other machines</a></li>
+      <li><a href="#review">Review</a></li>
+      <li><a href="#features">Editor</a></li>
+      <li><a href="#get">Get Arin</a></li>
+      <li><a class="gh" href="https://github.com/thelongrain<!--if open-->/arin<!--end open-->">GitHub</a></li>
+    </ul>
+    <button type="button" class="hush" id="hush" aria-label="Pause the animation" title="Pause the animation" hidden><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="on" d="M4.25 1.5v11M9.75 1.5v11"/><path class="off" d="M3.4 1.7v10.6L12.2 7z"/></svg></button>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap hero" id="top">
+    <div class="bird-slot" id="slot">
+      <div class="trip" id="trip">
+        <div class="halo"></div>
+        <div class="fly"><div class="bob" id="bob">
+          <svg class="bird" viewBox="270 180 760 640" role="img" aria-label="Arin's hummingbird">
+            <defs>
+              %%BIRD_GRADIENT%%
+              <path id="wing-b" d="%%WING_BACK%%"/>
+              <path id="wing-1" d="%%FEATHER_1%%"/>
+              <path id="wing-2" d="%%FEATHER_2%%"/>
+              <path id="wing-3" d="%%FEATHER_3%%"/>
+            </defs>
+            <g fill="url(#bg)" fill-rule="evenodd">
+              <g class="blur">
+                <use href="#wing-b" class="wb b1"/><use href="#wing-1" class="f1 b1"/><use href="#wing-2" class="f2 b1"/><use href="#wing-3" class="f3 b1"/>
+                <use href="#wing-b" class="wb b2"/><use href="#wing-1" class="f1 b2"/><use href="#wing-2" class="f2 b2"/><use href="#wing-3" class="f3 b2"/>
+                <use href="#wing-b" class="wb b3"/><use href="#wing-1" class="f1 b3"/><use href="#wing-2" class="f2 b3"/><use href="#wing-3" class="f3 b3"/>
+              </g>
+              <path class="body" d="%%BODY%%"/>
+              <path class="tail" d="%%TAIL%%"/>
+              <use href="#wing-b" class="wb"/>
+              <use href="#wing-1" class="f1"/>
+              <use href="#wing-2" class="f2"/>
+              <use href="#wing-3" class="f3"/>
+            </g>
+          </svg>
+        </div></div>
+        <i class="spark" id="spark" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
+      </div>
+    </div>
+
+    <div>
+      <h1 class="rv">An editor for working with coding agents.</h1>
+      <p class="lede rv">Claude Code, Codex and many others, beside your code. You follow every step they take, answer when they ask and review what they changed.</p>
+      <div class="cta rv">
+        <!--if release--><a class="btn" href="%%RELEASE_URL%%">Download for Mac</a><!--else release--><!--if open--><a class="btn" href="#get">Get Arin</a><!--else open--><a class="btn" href="#film">See it at work</a><!--end open--><!--end release-->
+        <!--if open--><a class="link" href="https://github.com/thelongrain/arin">Read the source</a><!--else open--><a class="link" href="#get">Coming soon</a><!--end open-->
+      </div>
+      <p class="req rv"><!--if release-->Free software, native and light. Version %%RELEASE_VERSION%% for macOS, with Linux and Windows on the way.<!--else release--><!--if open-->Free software, native and light. On macOS today<!--else open-->Native and light. On macOS first<!--end open-->, with Linux and Windows on the way.<!--end release--></p>
+    </div>
+  </div>
+
+  <!-- One turn of an agent. The film stops at data-ask, where the agent asks,
+       and the buttons over it answer (the bird does, when nobody has). The
+       times come from the recording: see README.md. -->
+  <div class="wide">
+    <div class="shot film rv" id="film" data-ask="%%T_ASK%%" data-go="%%T_GO%%" data-end="%%T_END%%">
+      <video id="demo" muted playsinline preload="metadata" controls poster="/img/film.avif"
+        aria-label="Arin at work. A message to Claude Code asks for a longer wait between retries. The agent reads two files, changes three and asks for permission to run the tests. Its changes are then reviewed, one line gets a comment, and the change is ready to commit.">
+        <source src="/img/arin-phone.mp4" type="video/mp4" media="(max-width:640px)">
+        <source src="/img/arin.mp4" type="video/mp4">
+      </video>
+      <script>if(matchMedia("(max-width:640px)").matches)document.getElementById("demo").poster="/img/film-phone.avif"</script>
+      <video class="deny" id="deny" muted playsinline preload="none" aria-hidden="true" tabindex="-1">
+        <source src="/img/deny-phone.mp4" type="video/mp4" media="(max-width:640px)">
+        <source src="/img/deny.mp4" type="video/mp4">
+      </video>
+      <div class="answers" id="answers" hidden>
+        <button type="button" class="b1" data-a="allow" aria-label="Allow npm test"></button>
+        <button type="button" class="b2" data-a="allow" aria-label="Always allow npm test"></button>
+        <button type="button" class="b3" data-a="deny" aria-label="Deny npm test"></button>
+      </div>
+      <button type="button" class="toggle" id="toggle" aria-label="Pause the film" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="pa" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="pl" d="M5 3l8 5-8 5z"/></svg>
+      </button>
+    </div>
+    <ol class="chaps rv" id="chaps">
+      <li data-t="0"><button type="button" disabled><i></i><b>Ask</b><span>Say what you want. The file you have open goes with it, or the lines you select.</span></button></li>
+      <li data-t="%%T_FOLLOW%%"><button type="button" disabled><i></i><b>Follow</b><span>Each thing the agent does is a step you can open: what it read, what it changed, what it ran.</span></button></li>
+      <li data-t="%%T_ASK%%"><button type="button" disabled><i></i><b>Answer</b><span>When it needs permission, it asks in the conversation. <span class="yours">This one waits for you: allow it or deny it.</span></span></button></li>
+      <li data-t="%%T_REVIEW%%"><button type="button" disabled><i></i><b>Review</b><span>After the turn, read every file it changed. Comment on a line, or put a file back.</span></button></li>
+      <li data-t="%%T_COMMIT%%"><button type="button" disabled><i></i><b>Commit</b><span>With your own Git, your hooks and your signature. Take the whole change or a piece of it.</span></button></li>
+    </ol>
+    <p class="now" id="now"></p>
+    <p class="made rv">Recorded in Arin. The project is invented, and the agent follows a script.</p>
+  </div>
+
+  <section id="agents" class="wrap">
+    <h2>Bring the agents you&nbsp;already&nbsp;use.</h2>
+    <p class="names"><b>Claude Code</b> and <b>Codex</b>, of course. Also <b>Gemini CLI</b>, <b>OpenCode</b>, <b>GitHub Copilot</b>, <b>goose</b>, <b>Cursor</b>, <b>Kiro</b> and any other that speaks the Agent Client Protocol.</p>
+    <div class="facts">
+      <div><h3>Your own installation</h3><p>Arin runs the agent you have, set up as you have it. If you have none, Arin can install it for you.</p></div>
+      <div><h3>Your own account</h3><p>You sign in to the agent, not to Arin, which never sees your credentials. Work and personal accounts can sit side by side.</p></div>
+      <div><h3>Free to change your mind</h3><p>A conversation can move from one agent to another halfway and go on from there.</p></div>
+    </div>
+  </section>
+
+  <section class="fleet" aria-labelledby="fleet-h">
+    <div class="wrap head">
+      <h2 id="fleet-h">Several at once, out of each other’s way.</h2>
+      <p class="sub">Three conversations about the same project, side by side in a window of their own.</p>
+    </div>
+    <div class="wide">
+      <div class="shot" data-perch='{"x":86.2,"y":60.4,"w":150,"f":-1}' data-perch-s='{"x":62,"y":37,"w":92,"f":-1,"r":-24}'>
+        <picture>
+          <source media="(max-width:640px)" srcset="/img/fleet-phone.avif" width="776" height="680">
+          <img src="/img/fleet.avif" width="2200" height="1229" loading="lazy" alt="Three agents side by side in Arin. Claude Code has finished keeping failed deliveries and has written to the third conversation. Codex is starting a server to look at a chart. OpenCode has received the message and is running its tests again.">
+        </picture>
+      </div>
+      <div class="notes">
+        <div><h3>On its own branch</h3><p>Each one can work in a Git worktree: another folder and another branch. Your files stay as you left them until you merge.</p></div>
+        <div><h3>With the agent that suits it</h3><p>Claude Code in the first, Codex in the second, OpenCode in the third.</p></div>
+        <div><h3>And they can talk</h3><p>The first has just told the third what it learned. Arin carries the message, and wakes the other agent if it had stopped.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap beside r">
+    <div>
+      <h2>See who is doing what.</h2>
+      <p class="sub">Agents start other agents. The map shows them all: who started each one, what it is doing now and what it came back with.</p>
+      <p class="sub">When one of them needs you, it turns amber, and you answer it right there.</p>
+    </div>
+    <div class="shot" data-perch='{"x":34.6,"y":31,"w":140,"f":1}' data-perch-s='{"x":37,"y":22.6,"w":88,"f":-1,"r":10}'>
+      <picture>
+        <source media="(max-width:640px)" srcset="/img/map-phone.avif" width="600" height="690">
+        <img src="/img/map.avif" width="1770" height="900" loading="lazy" alt="The agent map: a conversation called Get 2.0 ready has started three agents. One waits for permission, in amber, with a button to answer it. Another has started an agent of its own and a command. The third has finished. A prompt runs every ten minutes.">
+      </picture>
+    </div>
+  </section>
+
+  <!-- One conversation, seen on two machines. The button over "Allow" answers it on
+       both: two pictures of each, before and after. -->
+  <section id="machines" aria-labelledby="machines-h">
+    <div class="wrap head">
+      <h2 id="machines-h">Your other machines, in the same list.</h2>
+      <p class="sub">Leave the long work on the one that can take it and follow it from the one in front of you. Read, answer, review, start another: it is all as if it were here.</p>
+    </div>
+    <div class="wide pair" id="pair">
+      <div class="shot there">
+        <img src="/img/there.avif" width="1840" height="1150" loading="lazy" alt="Arin on a Mac Studio, with the project open. Beside the code, the agent asks for permission to run a load test with 500,000 deliveries.">
+        <img class="after" src="/img/there-done.avif" width="1840" height="1150" loading="lazy" alt="">
+      </div>
+      <div class="shot here" id="here" data-perch='{"x":82.5,"y":34.8,"w":136,"f":-1}' data-perch-s='{"x":81,"y":29.6,"w":86,"f":-1,"r":-8}'>
+        <picture>
+          <source media="(max-width:640px)" srcset="/img/here-phone.avif" width="960" height="1096">
+          <img src="/img/here.avif" width="1440" height="1120" loading="lazy" alt="Arin on a laptop, with the same conversation and the same question. Its list has three conversations of This Mac and three of the Mac Studio, which is connected.">
+        </picture>
+        <picture class="after">
+          <source media="(max-width:640px)" srcset="/img/here-done-phone.avif" width="960" height="1096">
+          <img src="/img/here-done.avif" width="1440" height="1120" loading="lazy" alt="">
+        </picture>
+        <button type="button" class="allow" id="allow" aria-label="Allow the load test" hidden></button>
+      </div>
+      <p class="said" id="said" tabindex="-1" aria-live="polite">The same question on both. Answer it on either.</p>
+    </div>
+    <div class="wrap">
+      <div class="four">
+        <div><h3>Paired once</h3><p>Paste the link the other one shows, or check that both screens show the same six digits. It is off until you turn it on.</p></div>
+        <div><h3>Nobody in between</h3><p>They talk directly, over your network or your own VPN, and the channel is encrypted with <span class="nw">post-quantum</span> keys.</p></div>
+        <div><h3>Everything stays there</h3><p>The agents, the files and the accounts are the other machine’s. This one keeps no copy of the conversations.</p></div>
+        <div><h3>As far as you allow</h3><p>Each machine you pair can act or only watch. Its terminals need a permission of their own, and you can revoke it all at any moment.</p></div>
+      </div>
+      <p class="next"><b>Next, your phone.</b> Arin for iPhone and Android is on its way to the stores, to follow your agents from the sofa, answer them and review what they changed.</p>
+    </div>
+  </section>
+
+  <section id="review" class="wrap beside l">
+    <div class="shot" data-perch='{"x":19.2,"y":48,"w":120,"f":1}' data-perch-s='{"x":36.5,"y":37.6,"w":88,"f":1,"r":13}'>
+      <picture>
+        <source media="(max-width:640px)" srcset="/img/review-phone.avif" width="820" height="660">
+        <img src="/img/review.avif" width="1560" height="1060" loading="lazy" alt="The changes of a turn in Arin: three files, the new lines of retry.ts in green, and a comment being written on line 5: Ten minutes is long. Make it five minutes.">
+      </picture>
+    </div>
+    <div>
+      <h2>Review it like a pull request.</h2>
+      <p class="sub">Every turn ends with the list of files it changed, whoever changed them: an edit or a command. Write your comments on the lines, and the agent gets them all in one message.</p>
+      <p class="sub">What you don’t want, you put back, one file at a time.</p>
+    </div>
+  </section>
+
+  <section id="features" class="wrap">
+    <div class="head">
+      <h2>Small, not bare.</h2>
+      <p class="sub">Around the agents there is a whole editor, with the parts you use all day built in.</p>
+    </div>
+    <dl class="list">
+      <div><dt>Editor</dt><dd>Tabs and groups, several carets, syntax colours, and a Vim mode with registers, macros and the mappings in your vimrc.</dd></div>
+      <div><dt>Source control</dt><dd>One repository or several. Stage a file or a single change, solve conflicts, fetch, pull and push, never forced.</dd></div>
+      <div><dt>Language servers</dt><dd>Problems, definitions, references, renames and completion, from the servers you choose to run.</dd></div>
+      <div><dt>Terminal and tasks</dt><dd>Your shell in tabs and splits, back as you left them. Tasks from <span class="mono">.vscode/tasks.json</span> work as they are.</dd></div>
+      <div><dt>Completions</dt><dd>Grey text as you type, from GitHub Copilot or from a model of your own.</dd></div>
+      <div><dt>Search</dt><dd>One palette for commands and files. Find and replace across a project, or all of them.</dd></div>
+      <div><dt>Limits and cost</dt><dd>What each conversation used, what is left of your plan and when it starts again.</dd></div>
+      <div><dt>Your text is safe</dt><dd>Unsaved changes survive a crash, and Arin warns you when a file changed under you.</dd></div>
+      <div><dt>Questions</dt><dd>When an agent has doubts, it asks with options to pick from. You choose, and it goes on.</dd></div>
+      <div><dt>Yours to shape</dt><dd>Themes, VS Code’s included, every shortcut, and settings in plain JSON. Light and dark follow your system.</dd></div>
+    </dl>
+    <p class="src">There are no plugins, and that is on purpose.<!--if open--> The rest, with its limits, is in the <a class="link" href="https://github.com/thelongrain/arin/blob/main/docs/GUIDE.md">user guide</a>.<!--end open--></p>
+  </section>
+
+  <section id="light" class="wrap">
+    <div class="head">
+      <h2>Light as its bird.</h2>
+      <p class="sub">Written in Rust, with the controls of the system it runs on. There is no browser inside and nothing indexing your disk in the background.</p>
+    </div>
+    <div class="scale">
+      <p class="who"><b>Arin</b>, with a project open</p>
+      <div class="row arin" data-perch='{"x":15.8,"y":50,"w":150,"f":-1,"far":1}' data-perch-s='{"x":62,"y":50,"w":84,"f":-1,"far":1}'><div class="fill"></div><span class="fig" id="fig">24 MB</span></div>
+      <p class="who"><b>VS Code</b>, with the same project open</p>
+      <div class="row other"><div class="fill"></div><span class="fig">749 MB</span></div>
+    </div>
+    <p class="src">Memory on the same Mac on December 22, 2026, a minute after opening Arin’s own source: Arin 0.1.0, and VS Code 1.151 with a new profile and no extensions. Arin takes more as you use it, some 200&nbsp;MB after a day of work with agents. The agents are programs of their own, with their own memory.</p>
+  </section>
+
+  <section id="get" class="wrap">
+<!--if open-->
+    <div class="get">
+      <div>
+        <!--if release--><h2>Download it, or build it.</h2>
+        <p class="sub">Signed by Long Rain LLC and checked by Apple, so your Mac knows who made it and that nobody has touched it since.</p>
+        <p class="dl"><a class="btn" href="%%RELEASE_URL%%">Download Arin %%RELEASE_VERSION%%</a> <span>%%RELEASE_SIZE%%</span></p>
+        <p class="req">For macOS 14 or later on Apple silicon. Linux and Windows are on the way.</p>
+        <p class="req sum">SHA-256 <span class="mono">%%RELEASE_SHA256%%</span></p>
+        <!--else release--><h2>Build it from source.</h2>
+        <p class="sub">Arin is early, and used every day by the person who makes it. There is no download yet: three commands turn the source into an app.</p>
+        <p class="sub">It runs on macOS today. Linux and Windows are on the way.</p>
+        <!--end release-->      </div>
+      <div>
+        <div class="term" data-perch='{"x":64,"y":0,"w":158,"f":-1,"r":-26}' data-perch-s='{"x":66,"y":0,"w":92,"f":-1,"r":-28}'>
+          <pre tabindex="0" role="region" aria-label="Commands to build Arin"><span class="p">$ </span>git clone https://github.com/thelongrain/arin
+<span class="p">$ </span>cd arin &amp;&amp; scripts/bundle.sh
+<span class="p">$ </span>open dist/Arin.app</pre>
+          <button type="button" class="copy" id="copy" hidden data-copy="git clone https://github.com/thelongrain/arin&#10;cd arin &amp;&amp; scripts/bundle.sh&#10;open dist/Arin.app&#10;">Copy</button>
+        </div>
+        <p class="req"><!--if release-->To build it, you need a Mac<!--else release-->You need a Mac<!--end release--> with Apple silicon, macOS 14 or later, Xcode 26 or later and <a class="link" href="https://rustup.rs/">rustup</a>. With Xcode 27, first run <span class="mono">xcodebuild <span class="nw">-downloadComponent</span> MetalToolchain</span>.</p>
+      </div>
+      <p class="src terms">Arin is free software under the <a class="link" href="https://github.com/thelongrain/arin/blob/main/LICENSE">GNU General Public License, version 3 or later</a>. Bugs, ideas and questions are welcome as <a class="link" href="https://github.com/thelongrain/arin/issues">issues</a>. Pull requests are not taken, and <a class="link" href="https://github.com/thelongrain/arin/blob/main/CONTRIBUTING.md">this is why</a>.</p>
+    </div>
+<!--else open-->
+    <div class="get">
+      <div>
+        <h2 data-perch='{"x":65,"y":32,"w":112,"f":-1}' data-perch-s='{"x":64,"y":40,"w":84,"f":-1}'>Coming soon.</h2>
+        <p class="sub">Arin is early, and used every day by the person who makes it. When it comes out, its download and its source will be here.</p>
+      </div>
+      <dl class="soon">
+        <div><dt>For your computer</dt><dd>A Mac with Apple silicon and macOS 14 or later, first. Linux and Windows are on the way.</dd></div>
+        <div><dt>Free software</dt><dd>To use, study, share and change, under the <a class="link" href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>.</dd></div>
+        <div><dt>Any questions?</dt><dd>Write to <!--email_off--><a class="link" href="mailto:hello@longrain.io">hello@longrain.io</a><!--/email_off-->.</dd></div>
+      </dl>
+    </div>
+<!--end open-->
+  </section>
+</main>
+
+%%FOOTER%%
+
+<script>
+%%MENU_JS%%%%JS%%
+</script>
+</body>
+</html>

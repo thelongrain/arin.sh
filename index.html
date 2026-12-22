@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'sha256-dRUk3FzRLLAqhOh564yUkMdwWcZYbp3ex/7pFizUKQo='; script-src 'sha256-cvlem2Rlcb+inScVb7910PMAU98gRDEfAIUVUKXOWd4=' 'sha256-GJwE35letR7bNCs9YYmWueg2AFswEtvQbgKxe93z07Y=' 'sha256-U6QcIZlr+JhjgMjPXB2q4orHRPILUxWixkulMaeCOvk='; base-uri 'none'; form-action 'none'">
+<title>Arin, a native editor for working with coding agents</title>
+<meta name="description" content="Work with Claude Code, Codex and any agent that speaks the Agent Client Protocol beside your code: follow each step, answer when they ask, review what they changed. Native and light.">
+<meta name="theme-color" content="#02050c">
+<link rel="canonical" href="https://arin.sh/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:site_name" content="Arin">
+<meta property="og:title" content="Arin, a native editor for working with coding agents">
+<meta property="og:description" content="Follow each step your coding agents take, answer when they ask and review what they changed, beside your code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arin.sh/">
+<meta property="og:image" content="https://arin.sh/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arin's hummingbird beside the words: An editor for working with coding agents.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://arin.sh/#website","url":"https://arin.sh/","name":"Arin","inLanguage":"en","publisher":{"@id":"https://longrain.io/#organization"}},
+{"@type":"SoftwareApplication","@id":"https://arin.sh/#arin","name":"Arin","url":"https://arin.sh/","description":"A native editor for working with coding agents: Claude Code, Codex and any agent that speaks the Agent Client Protocol.","applicationCategory":"DeveloperApplication","operatingSystem":"macOS 14 or later, on Apple silicon","creativeWorkStatus":"Coming soon","image":"https://arin.sh/og.png","author":{"@id":"https://longrain.io/#organization"}},
+{"@type":"Organization","@id":"https://longrain.io/#organization","name":"Long Rain","legalName":"Long Rain LLC","url":"https://longrain.io/"}]}</script>
+<script>document.documentElement.className="js"</script>
+<style>
+/* The page is dark and the bird is its only light: the cyan is the bird's,
+   the main action's and Arin's own bar; nothing else glows. Where the bird
+   goes, the edge of what it points at is lit from there. */
+:root{
+  --bg:#02050c; --panel:#070d17; --slab:#18222e;
+  --ink:#e8f7f9; --soft:#b7cbd4; --mute:#8ba1ae; --line:rgba(120,225,240,.13);
+  --c1:#0beafa; --c2:#54f5e8; --on-c:#012027; --ask:#f3b558;
+  --glow:25,211,230;
+  --bx:32vw; --by:36vh;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@property --r{syntax:"<length>";inherits:false;initial-value:0px}
+@property --lit{syntax:"<number>";inherits:true;initial-value:0}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+p,dl,ol,ul,figure{margin:0;padding:0}
+:focus-visible{outline:2px solid var(--c2);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1200px,100% - 48px);margin-inline:auto}
+.wide{width:min(1320px,100% - 32px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:.94em}
+.link{color:var(--soft);text-decoration:underline;text-decoration-color:rgba(183,203,212,.4);text-decoration-thickness:1px;text-underline-offset:.24em}
+.link:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.nw{white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:20;background:var(--c2);color:var(--on-c);padding:10px 16px;border-radius:8px;font-weight:600}
+.skip:focus{top:12px}
+
+/* --- nav --- */
+nav{display:flex;align-items:center;gap:30px;padding:24px 0;font-size:15px;color:var(--mute)}
+nav .brand{margin-right:auto;display:block;line-height:0;padding:10px 0}
+nav .brand svg{display:block;height:22px;width:auto;fill:var(--ink)}
+nav ul{display:flex;align-items:center;gap:30px;list-style:none}
+nav a:hover{color:var(--ink)}
+nav .gh{display:block;color:var(--ink);border:1px solid var(--line);padding:6px 15px;border-radius:999px}
+nav .gh:hover{border-color:rgba(120,225,240,.4)}
+nav .more{display:none}
+.hush{width:44px;height:44px;margin:-10px -15px -10px -14px;padding:15px;border:0;background:none;color:var(--mute);line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hush[hidden]{display:none}
+.hush:hover{color:var(--ink)}
+.hush svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hush .off,.is-paused .hush .on{display:none}
+.is-paused .hush .off{display:inline}
+.js.is-paused .bob{animation-play-state:paused}
+
+/* --- hero: the bird, one line, and the app right under them --- */
+.hero{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,60px);padding:8px 0 clamp(40px,5vw,64px)}
+/* (Never what the browser holds the scroll by: Safari would follow it as it flies.) */
+.bird-slot{position:relative;z-index:6;justify-self:end;width:min(100%,430px);aspect-ratio:760/640;pointer-events:none;overflow-anchor:none}
+.trip{position:absolute;inset:0;transform-origin:96.35% 47.03%}
+.halo{position:absolute;inset:-26%;background:radial-gradient(closest-side,rgba(var(--glow),.15),rgba(var(--glow),0));pointer-events:none}
+/* Away from its place it flies over the app: some dark goes with it, so that it reads. */
+.trip::before{content:"";position:absolute;inset:-14%;background:radial-gradient(closest-side,rgba(2,5,12,.86),rgba(2,5,12,.62) 55%,rgba(2,5,12,0));opacity:var(--away,0);transition:opacity .3s}
+.bird{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(var(--glow),.55)) drop-shadow(0 0 22px rgba(var(--glow),.22))}
+h1{font-size:clamp(36px,5.4vw,68px);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:700;text-wrap:balance}
+.lede{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--soft);max-width:33em;margin:0 0 30px;text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.btn{display:inline-flex;align-items:center;padding:13px 24px;border-radius:10px;font-weight:600;font-size:16px;background:linear-gradient(90deg,var(--c1),var(--c2));color:var(--on-c);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.req{margin:20px 0 0;font-size:14px;color:var(--mute)}
+
+/* --- a picture of the app, its edge lit from where the bird is --- */
+.shot{position:relative;--lx:16%;--ly:0%;border-radius:14px;transition:--lit .7s ease}
+.shot::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:radial-gradient(420px 320px at var(--lx) var(--ly),rgba(84,245,232,calc(.95*var(--lit))),rgba(84,245,232,calc(.12*var(--lit))) 70%,transparent),linear-gradient(rgba(120,225,240,.15),rgba(120,225,240,.15));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.shot.lit{--lit:1}
+.shot img,.shot video{display:block;width:100%;height:auto;border-radius:inherit;background:#0a0a0b}
+.shot picture{display:block;border-radius:inherit}
+.shot>picture>img,.film>video:first-child{box-shadow:0 30px 90px rgba(0,0,0,.6)}
+
+/* --- the film: a turn, which stops where the agent asks --- */
+.film{aspect-ratio:2040/1276}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film .deny{opacity:0;visibility:hidden}
+.film.denied .deny{opacity:1;visibility:visible}
+.toggle{position:absolute;z-index:3;right:1%;bottom:4.2%;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(7,13,23,.78);cursor:pointer;padding:0;opacity:.8;transition:opacity .15s}
+.toggle:hover,.toggle:focus-visible{opacity:1}
+.toggle svg{width:14px;height:14px;fill:var(--ink)}
+.toggle .pl,.toggle.paused .pa{display:none}
+.toggle.paused .pl{display:block}
+/* The card's own buttons, made real over the film. */
+.answers{position:absolute;inset:0;z-index:2;pointer-events:none}
+.answers[hidden]{display:none}
+.answers button{position:absolute;left:var(--x);top:79.75%;width:4.75%;height:2.95%;padding:0;border:0;background:none;border-radius:6px;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 1.5px rgba(243,181,88,.9),0 0 22px rgba(243,181,88,.35);animation:asks 1.7s ease-in-out infinite}
+.answers button::after{content:"";position:absolute;inset:-12px -4px}
+.answers button:hover,.answers button:focus-visible{background:rgba(243,181,88,.22);animation:none}
+.answers .b1{--x:60%}.answers .b2{--x:65.12%}.answers .b3{--x:70.27%}
+@keyframes asks{50%{box-shadow:0 0 0 1.5px rgba(243,181,88,.45),0 0 10px rgba(243,181,88,.12)}}
+
+.chaps{list-style:none;margin:26px 0 0;padding:0 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px}
+.chaps button{display:block;width:100%;padding:0 0 4px;border:0;background:none;text-align:left;cursor:pointer}
+.chaps button:disabled{cursor:default}
+.chaps i{display:block;height:2px;border-radius:2px;background:rgba(120,225,240,.16);overflow:hidden;margin-bottom:16px}
+.chaps i::after{content:"";display:block;height:100%;background:var(--c2);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.chaps b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px;color:var(--ink)}
+.chaps span{display:block;font-size:15px;line-height:1.5;color:var(--mute)}
+.js .chaps b{color:var(--mute);transition:color .2s}
+.js .chaps .on b,.js .chaps button:hover b{color:var(--ink)}
+.js .chaps .on span{color:var(--soft)}
+.chaps .on.asks i::after{background:var(--ask)}
+.chaps .yours{display:none}
+.js .chaps .yours{display:inline}
+.chaps .on.asks .yours{color:var(--ask)}
+.now{display:none}
+.made{margin:22px 8px 0;font-size:14px;color:var(--mute)}
+
+/* --- sections --- */
+section{padding:clamp(96px,12vw,170px) 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:clamp(36px,4.4vw,60px)}
+h2{font-size:clamp(34px,4.8vw,60px);line-height:1.03;letter-spacing:-.035em;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--soft);font-size:18px;max-width:34em;text-wrap:pretty}
+.sub+.sub{margin-top:1em}
+.src{margin:22px 0 0;font-size:14.5px;color:var(--mute);max-width:62em;text-wrap:pretty}
+.notes h3+p,.facts p{color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+
+/* Any agent: their names, said in one breath. */
+.names{margin:clamp(30px,3.6vw,48px) 0 0;font-size:clamp(25px,3.35vw,43px);line-height:1.24;letter-spacing:-.025em;font-weight:500;color:var(--mute);max-width:26em;text-wrap:pretty}
+.names b{font-weight:500;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 56px;margin-top:clamp(40px,5vw,68px)}
+
+/* Several at once: what is said under each pane is about that pane. */
+.fleet .notes{display:grid;grid-template-columns:28.6fr 28.7fr 28.7fr 14fr;margin-top:26px}
+.fleet .notes div{padding:0 28px 0 1.3%}
+
+/* Two Macs, one conversation: the one at hand in front of the one that works. */
+.pair{display:grid;grid-template-columns:repeat(24,minmax(0,1fr))}
+.pair .there{grid-area:1/8/2/25;align-self:start}
+.pair .there img:first-child{opacity:.62;transition:opacity .5s}
+.pair .here{grid-area:1/1/2/13;margin-top:clamp(70px,11vw,150px);z-index:2}
+.pair .here::before{content:"";position:absolute;inset:-34px;border-radius:44px;background:radial-gradient(closest-side,rgba(2,5,12,.95) 82%,rgba(2,5,12,0));z-index:-1}
+.pair .after{position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.pair .there .after{transition:opacity .5s .3s}
+.pair.done .after{opacity:1}
+.pair.done .there img:first-child{opacity:1}
+.pair .there{--lx:84%;--ly:30%}
+.pair.done .there{--lit:1}
+.pair .said{position:relative;z-index:3;grid-area:2/13/3/25;margin:-54px 0 0 28px;min-height:3em;color:var(--soft);font-size:17px;outline-offset:6px}
+.allow{position:absolute;z-index:2;left:2.2%;top:78.3%;width:8.9%;height:4.2%;padding:0;border:0;background:none;border-radius:7px;cursor:pointer;box-shadow:0 0 0 1.5px rgba(243,181,88,.9),0 0 22px rgba(243,181,88,.35);animation:asks 1.7s ease-in-out infinite}
+.allow[hidden]{display:none}
+.allow::after{content:"";position:absolute;inset:-12px -4px}
+.allow:hover,.allow:focus-visible{background:rgba(243,181,88,.22);animation:none}
+.is-paused .allow,.is-paused .answers button{animation:none}
+.four{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px;margin-top:clamp(40px,4.6vw,64px)}
+.four p{color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+.next{margin-top:clamp(36px,4vw,56px);padding-top:26px;border-top:1px solid var(--line);font-size:clamp(20px,2.1vw,27px);line-height:1.38;letter-spacing:-.015em;color:var(--mute);max-width:none;text-wrap:pretty}
+.next b{font-weight:500;color:var(--ink)}
+
+/* The map and the review: words beside a picture. */
+.beside{display:grid;align-items:center;gap:36px clamp(40px,5.4vw,84px)}
+.beside.r{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr)}
+.beside.l{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.beside h2{font-size:clamp(32px,3.9vw,50px);margin-bottom:22px}
+.beside .sub{font-size:17.5px}
+
+/* Features: what else is in it, as a list. */
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 72px}
+.list div{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:4px 20px;padding:19px 0;border-top:1px solid var(--line)}
+.list dt{font-weight:600;letter-spacing:-.01em}
+.list dd{margin:0;color:var(--mute);font-size:15.5px;line-height:1.5}
+
+/* Footprint: the two bars, to scale. */
+.scale{--h:clamp(60px,10.5vw,132px)}
+.scale .who{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.scale .who b{color:var(--ink);font-weight:600}
+.row{position:relative;height:var(--h);display:flex;align-items:center;margin-bottom:30px}
+.fig{font-size:calc(var(--h)*.8);font-weight:700;letter-spacing:-.045em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.arin .fill{flex:none;width:3.2%;min-width:6px;height:100%;border-radius:5px;background:linear-gradient(180deg,var(--c2),var(--c1))}
+.row.arin .fig{margin-left:.22em}
+.row.other .fill{position:absolute;inset:0;border-radius:5px;background:var(--slab)}
+.row.other .fig{position:relative;margin-left:auto;padding-right:.2em;color:var(--soft)}
+@supports (animation-timeline:view()){
+  /* The other bar starts as short as Arin's and keeps going as you scroll. */
+  .row.other .fill{animation:grow linear both;animation-timeline:view();animation-range:entry 20% cover 42%}
+  .row.other .fig{animation:show linear both;animation-timeline:view();animation-range:cover 38% cover 45%}
+  @keyframes grow{from{clip-path:inset(0 96.8% 0 0 round 5px)}to{clip-path:inset(0 0 0 0 round 5px)}}
+  @keyframes show{from{opacity:0}}
+}
+
+/* Get it. */
+.get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 64px;align-items:start}
+.get .sub{margin-top:22px}
+.term{position:relative}
+pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px;font:14.5px/1.8 var(--mono);color:#cfe6ec;overflow-x:auto}
+pre .c{color:var(--mute)}
+pre .p{color:var(--mute);user-select:none;-webkit-user-select:none}
+.copy{position:absolute;top:10px;right:10px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:13px;color:var(--soft);cursor:pointer}
+.copy:hover{color:var(--ink);border-color:rgba(120,225,240,.4)}
+.get .req{margin-top:18px;line-height:1.65}
+.dl{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;color:var(--mute);font-size:15px}
+.get .sum{margin-top:6px;overflow-wrap:anywhere}
+.soon{margin:0;display:grid;gap:24px}
+.soon dt{font-weight:600}
+.soon dd{margin:4px 0 0;color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+.terms{grid-column:1/-1;margin:0;padding-top:8px}
+
+footer{margin-top:clamp(72px,9vw,120px);border-top:1px solid var(--line);padding:30px 0 46px;color:var(--mute);font-size:14.5px}
+footer .line{display:flex;gap:10px 26px;flex-wrap:wrap;align-items:center}
+footer .sp{margin-right:auto}
+footer a:hover{color:var(--ink)}
+footer .fine{margin-top:16px;font-size:13.5px;max-width:62em}
+/* The flash, once more, when the beak answers. */
+.spark.again::before,.spark.again::after,.spark.again b{animation-delay:0s}
+.spark.again{scale:2.2}
+/* --- the bird's wings ---
+   --beat is how hard they beat: 0, still as in the logo, to 1 (the flight
+   in; after it, the script: a flutter now and then, and the pointer). --s
+   is where a wing is in its stroke, -1 down to 1 up. In `.blur` each wing
+   is there three more times, elsewhere in the same stroke and faint: what
+   is seen of a wing too fast to follow. */
+@property --beat{syntax:"<number>";inherits:true;initial-value:0}
+@property --s{syntax:"<number>";inherits:false;initial-value:0}
+/* Each wing turns about where it meets the body (the drawing's own units):
+   --a either way of --m, and shorter on its way down along --ax, the way
+   it points, as it comes towards whoever looks. */
+.bird use{
+  transform:rotate(calc(var(--beat)*(var(--s)*var(--a) + var(--m)) + var(--ax))) scaleX(calc(1 - var(--beat)*(1 - var(--s))*var(--k))) rotate(calc(-1*var(--ax)));
+  opacity:calc(1 - var(--beat)*.4);
+  /* The strokes run only while there is something to see of them: held
+     until the script lets them go (`beating`), and, the same again under
+     another name, for the flight in. */
+  --at:calc(var(--lag,0ms) + var(--ph,0ms));
+  animation:stroke 66ms ease-in-out var(--at) infinite alternate paused,stroke-in 66ms ease-in-out var(--at) 24 alternate;
+}
+.bird.beating use{animation-play-state:running}
+@keyframes stroke{from{--s:-1}to{--s:1}}
+@keyframes stroke-in{from{--s:-1}to{--s:1}}
+.wb{transform-origin:668px 418px;--ax:53deg;--a:22deg;--m:6deg;--k:.08;--lag:-20ms}
+.f1,.f2,.f3{transform-origin:702px 500px}
+.f1{--ax:31deg;--a:26deg;--m:5deg;--k:.09}
+.f2{--ax:17deg;--a:22deg;--m:3deg;--k:.08;--lag:-7ms}
+.f3{--ax:0deg;--a:17deg;--m:0deg;--k:.07;--lag:-14ms}
+.blur use{opacity:calc(var(--beat)*.3)}
+.b1{--ph:-33ms}
+.b2{--ph:-66ms}
+.b3{--ph:-99ms}
+
+/* --- the entrance: the bird darts in, brakes, a flash at its beak, a wave, the page --- */
+/* Its way in: across first and up a little later, so it comes round from
+   below; a little past where it stops, and back. */
+.fly{position:absolute;inset:0;animation:fly-x .74s backwards,fly-y .9s backwards,fly-in .12s linear backwards}
+@keyframes fly-x{
+  0%{translate:-56vw 0;animation-timing-function:cubic-bezier(.45,.5,.3,1)}
+  66%{translate:2.6% 0;animation-timing-function:ease-in-out}
+  100%{translate:0 0}
+}
+@keyframes fly-y{
+  0%{transform:translateY(19vh);animation-timing-function:cubic-bezier(.5,0,.3,1)}
+  64%{transform:translateY(-2.2%);animation-timing-function:ease-in-out}
+  100%{transform:none}
+}
+@keyframes fly-in{from{opacity:0}}
+/* How it holds itself: flat while it is fast, thrown back to brake, a short
+   lunge of the beak (the flash), and then where the air takes it. */
+.bob{position:absolute;inset:0;animation:pitch 1.1s ease-in-out backwards,near .6s cubic-bezier(.3,.6,.3,1) backwards}
+.js .bob{animation:pitch 1.1s ease-in-out backwards,near .6s cubic-bezier(.3,.6,.3,1) backwards,drift 13s ease-in-out 1.7s infinite}
+@keyframes pitch{
+  0%,18%{rotate:21deg}
+  42%{rotate:-11deg}
+  64%{rotate:2deg}
+  84%{rotate:-2deg;translate:-1.2% -.2%}
+  91%{rotate:1deg;translate:1.4% 1.2%}
+  100%{rotate:0deg;translate:0 0}
+}
+@keyframes near{from{scale:.4}}
+/* (One animation of `transform` alone, so that the browser can leave it to
+   the graphics card: it is the only thing that never stops.) */
+@keyframes drift{
+  0%,100%{transform:none}
+  22%{transform:translate(2px,-7px) rotate(-.8deg)}
+  47%{transform:translate(6px,-1px)}
+  74%{transform:translate(3px,-6px) rotate(.7deg)}
+}
+/* Its wings beat all the way in and settle after the flash. Beating lifts
+   it a little; it sinks back as they stop. */
+.bird{translate:0 calc(var(--beat)*-4px);animation:arrive 1.42s ease-out;transition:--beat .55s cubic-bezier(.3,0,.3,1)}
+@keyframes arrive{0%,72%{--beat:1}100%{--beat:0}}
+/* Its tail: trailing, thrown under it to brake, and a few swings to rest;
+   a flick of it whenever the wings start again. */
+.tail{transform-origin:640px 590px;animation:tail-in 1.2s ease-in-out backwards}
+.bird.beating .tail{animation:tail-in 1.2s ease-in-out backwards,tail-flick .55s ease-in-out}
+@keyframes tail-in{
+  0%,16%{transform:rotate(6deg)}
+  36%{transform:rotate(-13deg)}
+  52%{transform:rotate(4deg)}
+  68%{transform:rotate(-3deg)}
+  84%{transform:rotate(1.5deg)}
+  100%{transform:none}
+}
+@keyframes tail-flick{30%{transform:rotate(-6deg)}65%{transform:rotate(3deg)}}
+/* The light around it comes with it. */
+.halo{animation:halo .6s ease-out .45s both,lit .7s ease-out .98s}
+@keyframes halo{from{opacity:0}}
+@keyframes lit{14%{transform:scale(1.14);filter:brightness(2.3)}}
+
+/* The flash: a point of light struck at the beak's tip. It flares white,
+   lights what is around it for a moment (the bird's own light too, above),
+   and throws sparks, most of them ahead of the beak. */
+.spark{position:absolute;left:96.35%;top:47.03%;width:0;height:0;pointer-events:none}
+.spark::before,.spark::after,.spark b{content:"";position:absolute;opacity:0}
+.spark::before{width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #fff,0 0 22px 8px rgba(150,250,255,.9),0 0 60px 22px rgba(11,234,250,.5);animation:core .5s cubic-bezier(.2,.7,.3,1) .98s both}
+@keyframes core{0%{opacity:0;transform:scale(0)}12%{opacity:1;transform:scale(2.4)}40%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(.2)}}
+.spark::after{width:300px;height:300px;margin:-150px;border-radius:50%;background:radial-gradient(closest-side,rgba(150,248,255,.5),rgba(11,234,250,.2) 30%,rgba(11,234,250,.06) 60%,transparent);animation:cast .55s ease-out .98s both}
+@keyframes cast{0%{opacity:0;transform:scale(.15)}14%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.15)}}
+/* Each spark is a short line along its own way out (--an), long while it
+   is fast and shorter as it slows, as far as --far. */
+.spark b{left:0;top:-1px;width:var(--l);height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(11,234,250,0),#9ff 60%,#fff);transform-origin:0 50%;rotate:var(--an);animation:fling var(--t) cubic-bezier(.12,.6,.25,1) .99s both}
+@keyframes fling{
+  0%{opacity:0;transform:translateX(0) scaleX(.3)}
+  12%{opacity:1;transform:translateX(calc(var(--far)*.3)) scaleX(1)}
+  55%{opacity:1}
+  100%{opacity:0;transform:translateX(var(--far)) scaleX(.15)}
+}
+.spark b:nth-child(1){--an:-118deg;--far:51px;--l:13px;--t:0.48s}
+.spark b:nth-child(2){--an:-71deg;--far:81px;--l:17px;--t:0.52s}
+.spark b:nth-child(3){--an:-44deg;--far:144px;--l:28px;--t:0.64s}
+.spark b:nth-child(4){--an:-23deg;--far:105px;--l:20px;--t:0.56s}
+.spark b:nth-child(5){--an:-7deg;--far:198px;--l:36px;--t:0.72s}
+.spark b:nth-child(6){--an:12deg;--far:132px;--l:22px;--t:0.6s}
+.spark b:nth-child(7){--an:27deg;--far:177px;--l:31px;--t:0.68s}
+.spark b:nth-child(8){--an:49deg;--far:96px;--l:18px;--t:0.54s}
+.spark b:nth-child(9){--an:78deg;--far:66px;--l:14px;--t:0.5s}
+.spark b:nth-child(10){--an:121deg;--far:45px;--l:11px;--t:0.46s}
+
+.wave{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at var(--bx) var(--by),transparent calc(var(--r) - 3px),rgba(150,250,245,.95) calc(var(--r) - 1px),rgba(150,250,245,.95) var(--r),transparent calc(var(--r) + 2px));
+  animation:wave 1.15s cubic-bezier(.33,.4,.6,1) 1.08s both}
+@keyframes wave{0%{--r:0px;opacity:0}3%{opacity:1}60%{opacity:.8}100%{--r:165vmax;opacity:0}}
+
+/* What the wave uncovers: each piece when it gets there (--d, set by the
+   script from how far it is from the beak), pushed a little outwards. */
+.rv{animation:rv .62s cubic-bezier(.2,.8,.2,1) calc(1.1s + var(--d,.12s)) both}
+@keyframes rv{from{opacity:0;transform:translate(var(--px,0),var(--py,12px));filter:blur(7px)}}
+
+@media (max-width:1000px){
+  .chaps{gap:18px}
+  .list,.get,.beside.r,.beside.l{grid-template-columns:minmax(0,1fr)}
+  .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .beside.l .shot{order:2}
+  .facts{gap:28px 32px}
+}
+@media (max-width:900px){
+  /* The steps: five short bars with their names, and the one playing told below. */
+  .js .chaps{gap:8px;padding:0 4px;margin-top:18px}
+  .js .chaps i{margin-bottom:10px}
+  .js .chaps b{font-size:14px;margin:0}
+  .js .chaps span{display:none}
+  .js .chaps button{padding:10px 0}
+  .js .now{display:block;margin:6px 4px 0;min-height:4.8em;font-size:15.5px;line-height:1.5;color:var(--soft)}
+  html:not(.js) .chaps{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:820px){
+  body{font-size:16px}
+  .wrap{width:min(1200px,100% - 40px)}
+  .wide{width:calc(100% - 20px)}
+  .hush{order:1;margin:0 -14px 0 0}
+  .js nav .more{order:2}
+  nav{position:relative;padding:14px 0;gap:14px;z-index:10}
+  /* The links behind a button; without the script, in a line under the name. */
+  .js nav .more{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;background:none;cursor:pointer;padding:0}
+  nav .more i,nav .more i::before,nav .more i::after{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,background .2s}
+  nav .more i{position:relative}
+  nav .more i::before,nav .more i::after{content:"";position:absolute;left:0}
+  nav .more i::before{top:-6px}
+  nav .more i::after{top:6px}
+  nav .more[aria-expanded=true] i{background:transparent}
+  nav .more[aria-expanded=true] i::before{transform:translateY(6px) rotate(45deg)}
+  nav .more[aria-expanded=true] i::after{transform:translateY(-6px) rotate(-45deg)}
+  html:not(.js) nav{flex-wrap:wrap}
+  .js nav ul{position:absolute;right:-4px;top:62px;flex-direction:column;align-items:stretch;gap:2px;min-width:210px;padding:10px;border:1px solid rgba(120,225,240,.2);border-radius:14px;background:#050a13;box-shadow:0 24px 60px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+  .js nav ul.open{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
+  .js nav ul a{display:block;padding:11px 14px;font-size:17px;color:var(--ink);border-radius:8px}
+  .js nav .gh{border:0}
+  .hero{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 0 44px}
+  .bird-slot{justify-self:start;width:min(64vw,300px);margin-left:-3%}
+  /* Its wings not so high, here where the name is right above them. */
+  .wb{--a:18deg;--m:0deg}
+  .f1{--a:20deg;--m:-2deg}
+  .spark{scale:.7}
+  .shot{border-radius:10px}
+  .head{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:minmax(0,1fr);gap:24px}
+  .fleet .notes{grid-template-columns:minmax(0,1fr);gap:24px;padding:0 10px}
+  .fleet .notes div{padding:0}
+  .row{margin-bottom:24px}
+}
+/* A phone gets the agents' side bar alone, at a size it can be read. */
+@media (max-width:640px){
+  .film{aspect-ratio:820/1524;max-width:440px;margin-inline:auto}
+  .toggle{right:8px;bottom:auto;top:8px}
+  .answers button{top:81.05%;height:3.2%;width:15.7%}
+  .answers button::after{inset:-13px 0}
+  .answers .b1{--x:3.6%}.answers .b2{--x:20.5%}.answers .b3{--x:37.6%}
+  .list div{grid-template-columns:minmax(0,1fr)}
+  .pair{display:block;max-width:440px}
+  .pair .there{display:none}
+  .pair .here{margin-top:0}
+  .pair .said{margin:16px 10px 0}
+  .allow{left:3.4%;top:78%;width:13.3%;height:4.4%}
+  .four{grid-template-columns:minmax(0,1fr);gap:22px}
+  pre{font-size:12.5px;padding:18px 16px}
+  .copy{position:static;margin-top:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .js .chaps .yours{display:none}
+}
+@media (forced-colors:active){
+  .answers button,.allow{border:2px solid ButtonText}
+  .fill,.chaps i,.chaps i::after,.btn,nav .more i,nav .more i::before,nav .more i::after{forced-color-adjust:none}
+  .toggle{background:Canvas}
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wave" aria-hidden="true"></div>
+
+<header class="wrap">
+  <nav class="rv" aria-label="Main">
+    <a class="brand" href="#top" aria-label="Arin">
+      <svg viewBox="0 0 450.7 200" aria-hidden="true"><path d="M31.97 190.7Q17.18 181.41 8.59 165.49Q0 149.58 0 129.86Q0 109.86 8.59 93.94Q17.18 78.03 31.97 68.59Q46.76 59.15 65.07 59.15Q80.56 59.15 92.54 65.77Q100.64 70.25 106.48 76.99V61.97H137.46V197.18H106.48V182.4Q100.73 188.98 92.68 193.38Q80.56 200 65.07 200Q46.76 200 31.97 190.7ZM419.72 119.15Q419.72 105.63 411.13 96.9Q402.54 88.17 389.08 88.17Q379.93 88.17 372.92 92.11Q365.92 96.06 361.97 103.1Q358.03 110.14 358.03 119.15V197.18H327.04V61.97H358.03V77.19Q363.61 70.55 371.38 66.06Q383.32 59.15 398.42 59.15Q413.52 59.15 425.35 66.9Q437.18 74.65 443.94 86.9Q450.7 99.15 450.7 112.39V197.18H419.72V119.15ZM194.37 121.97V197.18H163.38V61.97H194.37V76.08Q194.71 75.57 195.07 75.07Q206.48 59.15 229.58 59.15Q239.72 59.15 247.89 62.82Q256.06 66.48 263.1 74.65L242.82 95.49Q239.15 91.55 234.65 89.86Q230.14 88.17 224.23 88.17Q211.27 88.17 202.82 96.34Q194.37 104.51 194.37 121.97ZM97.89 159.15Q108.45 147.61 108.45 129.58Q108.45 117.46 103.66 108.17Q98.87 98.87 90.28 93.66Q81.69 88.45 70.14 88.45Q58.87 88.45 50.28 93.66Q41.69 98.87 36.76 108.17Q31.83 117.46 31.83 129.58Q31.83 141.69 36.76 150.99Q41.69 160.28 50.28 165.49Q58.87 170.7 70.14 170.7Q87.32 170.7 97.89 159.15ZM269.86 61.97H300.85V197.18H269.86V61.97ZM272.25 31.83Q267.04 26.48 267.04 18.59Q267.04 10.7 272.25 5.35Q277.46 0 285.35 0Q293.52 0 298.59 5.35Q303.66 10.7 303.66 18.59Q303.66 26.48 298.59 31.83Q293.52 37.18 285.35 37.18Q277.46 37.18 272.25 31.83Z"/></svg>
+    </a>
+    <button type="button" class="more" id="more" aria-expanded="false" aria-controls="links" aria-label="Menu"><i></i></button>
+    <ul id="links">
+      <li><a href="#agents">Agents</a></li>
+      <li><a href="#machines">Other machines</a></li>
+      <li><a href="#review">Review</a></li>
+      <li><a href="#features">Editor</a></li>
+      <li><a href="#get">Get Arin</a></li>
+      <li><a class="gh" href="https://github.com/thelongrain">GitHub</a></li>
+    </ul>
+    <button type="button" class="hush" id="hush" aria-label="Pause the animation" title="Pause the animation" hidden><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path class="on" d="M4.25 1.5v11M9.75 1.5v11"/><path class="off" d="M3.4 1.7v10.6L12.2 7z"/></svg></button>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap hero" id="top">
+    <div class="bird-slot" id="slot">
+      <div class="trip" id="trip">
+        <div class="halo"></div>
+        <div class="fly"><div class="bob" id="bob">
+          <svg class="bird" viewBox="270 180 760 640" role="img" aria-label="Arin's hummingbird">
+            <defs>
+              <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="-195.6" y1="593.9" x2="-10.3" y2="31.3"><stop offset="0.00" stop-color="#2AF0F6"/><stop offset="0.20" stop-color="#0BEAFA"/><stop offset="0.40" stop-color="#32F2F1"/><stop offset="0.60" stop-color="#46F5EB"/><stop offset="0.80" stop-color="#4AF5EB"/><stop offset="1.00" stop-color="#54F5E8"/></linearGradient>
+              <path id="wing-b" d="M519.0 202.7C517.7 205.5 516.0 208.1 515.0 211.0C513.1 216.6 511.6 222.3 510.4 228.0C509.3 232.9 508.4 238.0 508.0 243.0C507.4 249.6 507.2 256.3 507.4 263.0C507.5 268.0 508.1 273.0 508.9 278.0C509.7 283.2 510.7 288.4 512.0 293.4C513.4 298.7 515.1 303.8 517.0 308.9C519.0 314.0 519.7 320.2 523.7 324.0C530.5 330.4 539.9 333.4 548.0 338.1C548.3 338.3 548.7 338.5 549.0 338.6C549.2 338.4 549.3 338.2 549.5 338.0C546.8 333.7 544.0 329.4 541.5 325.0C539.3 321.1 537.4 317.1 535.6 313.0C533.5 308.1 531.3 303.1 529.6 298.0C527.6 292.1 525.9 286.1 524.5 280.0C523.4 274.7 522.5 269.4 521.9 264.0C521.3 259.4 521.0 254.7 521.0 250.0C520.9 243.7 521.3 237.3 521.7 231.0C521.8 229.0 522.2 227.0 522.5 225.0C522.6 224.7 522.9 224.6 523.0 224.3C523.3 224.4 523.8 224.3 524.0 224.5C528.2 229.0 531.8 233.9 536.0 238.4C541.2 243.9 546.5 249.2 552.0 254.3C562.8 264.3 574.1 273.7 585.0 283.7C590.5 288.7 595.8 293.9 601.0 299.2C604.2 302.4 607.4 305.6 610.3 309.0C615.2 314.6 620.0 320.1 624.5 326.0C629.4 332.5 634.0 339.2 638.4 346.0C641.7 351.2 644.7 356.5 647.6 362.0C651.1 368.9 654.4 375.9 657.5 383.0C659.8 388.2 661.8 393.6 663.7 399.0C665.0 402.6 665.9 406.4 667.0 410.1C668.0 409.3 669.0 408.5 670.0 407.7C670.3 407.9 670.7 408.1 671.0 408.3C671.4 407.6 672.0 406.9 672.2 406.0C672.4 405.0 672.4 404.0 672.2 403.0C671.0 397.6 669.6 392.3 668.1 387.0C666.9 383.0 665.6 378.9 664.2 375.0C662.3 369.9 660.5 364.9 658.1 360.0C654.4 352.2 650.3 344.5 646.1 337.0C643.6 332.6 640.9 328.3 638.0 324.1C635.2 319.9 632.2 315.9 629.2 312.0C625.3 306.9 621.3 301.8 617.0 297.0C611.9 291.2 606.7 285.4 601.0 280.1C581.6 261.8 561.4 244.5 542.0 226.2C534.0 218.7 526.7 210.5 519.0 202.7Z"/>
+              <path id="wing-1" d="M295.0 249.1C294.7 249.4 294.2 249.6 294.2 250.0C294.2 252.7 294.4 255.4 294.9 258.0C296.7 267.6 298.5 277.2 301.0 286.7C302.9 293.9 305.3 301.0 308.0 308.0C310.5 314.5 313.3 320.8 316.5 327.0C319.6 332.9 322.9 338.6 326.8 344.0C331.0 350.0 335.6 355.7 340.6 361.0C344.7 365.4 349.2 369.4 354.0 373.0C358.7 376.6 363.8 379.7 369.0 382.3C373.1 384.4 377.6 385.9 382.0 387.1C386.6 388.5 391.3 389.3 396.0 390.1C399.0 390.7 402.0 391.0 405.0 391.2C412.4 391.6 419.7 391.7 427.1 392.0C420.4 389.7 413.5 387.9 407.0 385.2C400.1 382.4 393.5 379.0 387.0 375.4C382.1 372.6 377.4 369.6 373.0 366.2C366.7 361.3 360.6 356.0 355.0 350.3C349.9 345.1 345.3 339.4 341.0 333.6C336.5 327.3 332.3 320.8 328.6 314.0C324.2 305.6 320.4 296.8 316.8 288.0C315.0 283.8 313.5 279.4 312.3 275.0C312.2 274.6 312.8 274.2 313.0 273.8C321.3 278.0 329.5 282.6 338.0 286.5C346.2 290.2 354.6 293.3 363.0 296.4C369.9 299.0 376.9 301.3 384.0 303.5C407.6 310.7 431.4 317.3 455.0 324.5C462.1 326.6 469.1 329.0 476.0 331.5C485.4 335.0 494.8 338.5 504.0 342.4C511.4 345.5 518.8 348.9 526.0 352.5C533.1 356.0 540.1 359.6 547.0 363.6C555.2 368.4 563.2 373.4 571.0 378.6C577.5 383.0 583.9 387.7 590.0 392.6C596.9 398.0 603.5 403.8 610.0 409.7C613.2 412.7 616.3 415.8 619.3 419.0C622.4 422.3 625.5 425.5 628.4 429.0C632.2 433.6 636.0 438.1 639.4 443.0C642.4 447.2 645.0 451.5 647.4 456.0C649.3 459.6 651.1 463.2 652.6 467.0C654.1 470.9 655.4 474.9 656.5 479.0C657.4 482.6 658.2 486.3 658.5 490.0C658.8 493.3 658.9 496.7 658.6 500.0C658.2 504.4 657.4 508.7 656.4 513.0C655.7 516.1 654.7 519.1 653.5 522.0C652.1 525.4 650.3 528.8 648.4 532.0C646.6 535.1 644.7 538.1 642.5 541.0C639.8 544.4 637.0 547.6 634.0 550.7C630.8 554.0 627.5 557.2 624.0 560.2C620.3 563.4 616.2 566.1 612.3 569.0C612.9 569.1 613.5 569.4 614.0 569.2C616.7 568.4 619.4 567.3 622.0 566.1C627.8 563.3 633.6 560.6 639.0 557.2C644.2 553.9 649.0 550.0 653.5 546.0C657.0 543.0 660.1 539.5 663.1 536.0C665.0 533.8 666.6 531.4 668.2 529.0C669.6 526.8 670.9 524.4 672.1 522.0C673.3 519.4 674.4 516.7 675.4 514.0C676.5 510.7 677.5 507.4 678.2 504.0C678.9 501.0 679.2 498.0 679.4 495.0C679.6 493.0 679.6 491.0 679.4 489.0C678.9 485.0 678.3 481.0 677.4 477.0C676.6 473.6 675.6 470.2 674.3 467.0C672.6 462.6 670.5 458.2 668.3 454.0C666.4 450.6 664.3 447.3 662.2 444.0C660.7 441.6 659.1 439.2 657.4 437.0C653.4 431.9 649.5 426.7 645.1 422.0C637.4 413.7 629.4 405.6 621.0 398.0C614.0 391.5 606.6 385.5 599.0 379.7C591.6 374.0 583.8 368.7 576.0 363.5C570.8 360.0 565.4 356.8 560.0 353.7C552.1 349.2 544.1 344.8 536.0 340.8C529.1 337.4 522.0 334.5 515.0 331.4C510.4 329.4 505.7 327.5 501.0 325.7C492.7 322.6 484.4 319.5 476.0 316.9C449.1 308.4 421.9 300.7 395.0 292.3C385.3 289.3 375.6 286.1 366.0 282.5C354.5 278.2 343.2 273.6 332.0 268.6C324.5 265.2 317.3 261.3 310.0 257.5C304.9 254.8 300.0 251.9 295.0 249.1Z M426.0 334.8C424.6 335.0 423.2 335.8 422.0 336.6C421.1 337.2 420.5 338.1 420.0 339.0C419.5 339.9 419.3 341.0 419.3 342.0C419.1 345.3 419.8 348.7 419.2 352.0C419.0 353.0 417.9 353.7 417.0 354.2C416.1 354.8 415.0 354.9 414.0 355.2C413.9 356.8 413.5 358.4 413.6 360.0C413.7 360.4 414.0 360.8 414.3 361.0C415.2 361.4 416.2 361.1 417.0 361.6C417.9 362.2 419.0 362.9 419.1 364.0C419.7 367.3 418.7 370.7 419.0 374.0C419.2 375.4 419.6 376.9 420.5 378.0C421.3 379.1 422.6 380.0 424.0 380.5C425.9 381.1 428.0 381.0 430.0 381.1C430.3 381.1 430.7 381.0 431.0 381.0C431.1 380.6 431.4 380.4 431.4 380.0C431.5 378.7 431.4 377.3 431.4 376.0C429.9 375.5 428.4 375.3 427.0 374.6C426.4 374.2 425.8 373.7 425.7 373.0C425.1 369.4 426.1 365.5 425.2 362.0C424.7 360.3 422.8 359.3 421.6 358.0C422.4 357.2 423.3 356.5 424.0 355.6C424.6 354.9 425.2 354.0 425.3 353.0C425.7 349.7 425.0 346.3 425.5 343.0C425.6 342.2 426.3 341.4 427.0 341.0C428.2 340.4 429.7 340.4 431.0 340.1C431.1 339.7 431.4 339.4 431.4 339.0C431.4 337.6 431.1 336.2 431.0 334.8C429.3 334.8 427.6 334.4 426.0 334.8Z M447.0 335.2C446.7 335.2 446.4 335.7 446.4 336.0C446.3 337.3 446.6 338.7 446.6 340.0C447.8 340.2 449.0 340.1 450.0 340.6C451.0 341.1 452.0 341.9 452.2 343.0C452.9 346.6 451.7 350.4 452.5 354.0C452.9 355.7 455.0 356.5 455.9 358.0C456.1 358.3 456.1 358.7 455.9 359.0C455.4 359.6 454.5 359.9 454.0 360.5C453.4 361.2 452.7 362.0 452.5 363.0C452.1 366.3 452.9 369.7 452.2 373.0C452.0 374.0 451.0 374.8 450.0 375.3C449.1 375.8 448.0 375.5 447.0 375.6C446.8 376.1 446.4 376.5 446.4 377.0C446.3 378.3 446.7 379.7 446.8 381.0C448.5 381.0 450.3 381.3 452.0 380.9C453.4 380.6 454.9 380.1 456.0 379.2C457.0 378.4 458.0 377.3 458.2 376.0C458.9 372.1 457.8 367.9 458.6 364.0C458.8 362.9 460.1 362.3 461.0 361.7C461.8 361.3 462.7 361.2 463.6 361.0C463.7 359.7 464.1 358.3 464.0 357.0C463.9 356.4 463.5 355.8 463.0 355.4C462.1 354.8 460.9 354.8 460.0 354.2C459.3 353.6 458.6 352.9 458.5 352.0C458.1 348.7 458.9 345.3 458.6 342.0C458.4 340.6 458.0 339.1 457.1 338.0C456.1 336.7 454.6 335.7 453.0 335.3C451.1 334.7 449.0 335.0 447.0 335.2Z"/>
+              <path id="wing-2" d="M345.0 388.9C344.8 389.2 344.2 389.6 344.4 390.0C345.5 393.1 347.1 396.1 348.7 399.0C352.9 406.4 357.1 413.9 361.9 421.0C366.1 427.3 370.8 433.2 375.7 439.0C379.6 443.6 383.9 447.9 388.3 452.0C392.6 456.0 397.2 459.8 402.0 463.3C407.1 466.9 412.5 470.1 418.0 473.1C422.5 475.5 427.2 477.5 432.0 479.3C436.2 480.9 440.6 482.2 445.0 483.1C450.6 484.2 456.3 484.8 462.0 485.4C464.3 485.6 466.7 485.5 469.0 485.3C474.4 484.9 479.7 484.2 485.0 483.4C491.4 482.4 497.8 481.1 504.2 480.0C496.8 479.4 489.3 479.3 482.0 478.3C475.6 477.4 469.3 475.9 463.0 474.4C459.6 473.6 456.3 472.6 453.0 471.5C449.3 470.2 445.6 468.8 442.0 467.2C436.3 464.7 430.6 462.1 425.2 459.0C419.6 455.8 414.2 452.2 409.0 448.3C404.3 444.8 399.7 441.1 395.4 437.0C390.2 432.0 385.4 426.5 380.6 421.0C378.1 418.1 375.8 415.0 373.5 412.0C372.8 411.0 372.2 410.0 371.5 409.0C371.7 408.8 371.8 408.5 372.0 408.5C376.0 408.9 380.0 409.9 384.0 410.2C389.3 410.7 394.7 410.8 400.0 410.8C408.3 410.8 416.7 410.6 425.0 410.2C439.7 409.6 454.3 408.4 469.0 407.8C475.3 407.5 481.7 407.6 488.0 407.7C494.0 407.9 500.0 408.0 506.0 408.5C514.7 409.3 523.4 410.1 532.0 411.6C540.8 413.1 549.4 415.2 558.0 417.5C563.1 418.9 568.1 420.7 573.0 422.7C580.5 425.7 587.8 429.0 595.0 432.6C599.1 434.7 603.1 437.2 607.0 439.7C609.8 441.4 612.3 443.5 615.0 445.5C615.2 445.3 615.4 445.2 615.6 445.0C609.0 439.9 602.8 434.5 596.0 429.8C590.9 426.4 585.5 423.4 580.0 420.7C573.2 417.3 566.2 414.2 559.0 411.7C549.5 408.5 539.8 405.9 530.0 403.8C521.8 401.9 513.4 400.8 505.0 399.7C498.7 399.0 492.3 398.6 486.0 398.3C478.3 398.0 470.7 397.7 463.0 397.8C444.3 398.0 425.7 399.1 407.0 399.2C399.7 399.2 392.3 399.0 385.0 398.2C377.3 397.4 369.6 396.2 362.0 394.4C356.2 393.0 350.7 390.7 345.0 388.9Z M510.0 423.9C504.6 437.2 499.2 450.6 493.9 464.0C493.6 464.7 493.4 465.3 493.1 466.0C493.4 466.2 493.6 466.6 494.0 466.6C495.7 466.8 497.3 466.7 499.0 466.5C499.3 466.5 499.5 466.3 499.6 466.0C503.3 457.0 506.9 448.0 510.4 439.0C512.1 434.4 513.9 429.7 515.4 425.0C515.5 424.6 515.1 424.3 515.0 423.9C513.3 423.9 511.7 423.9 510.0 423.9Z M483.0 429.7C475.3 433.9 467.1 437.5 460.0 442.8C458.9 443.6 459.5 445.6 459.5 447.0C459.5 447.5 459.6 448.1 460.0 448.4C461.5 449.6 463.3 450.3 465.0 451.3C469.7 454.0 474.2 456.8 479.0 459.3C480.9 460.3 483.0 461.0 485.0 461.8C485.2 461.5 485.6 461.3 485.6 461.0C485.8 459.3 485.6 457.7 485.6 456.0C480.1 452.8 474.4 449.8 469.0 446.4C468.6 446.1 468.6 445.5 468.4 445.0C473.9 441.9 479.5 438.9 485.0 435.8C485.3 435.6 485.6 435.3 485.6 435.0C485.8 433.3 485.9 431.7 485.7 430.0C485.6 429.6 485.2 429.4 485.0 429.0C484.3 429.2 483.6 429.3 483.0 429.7Z M524.0 429.5C523.6 430.0 523.0 430.4 522.8 431.0C522.6 432.3 522.7 433.7 522.9 435.0C523.0 435.4 523.2 435.8 523.6 436.0C529.0 439.2 534.6 442.0 540.1 445.0C540.0 445.3 540.1 445.7 540.0 446.0C539.8 446.3 539.3 446.4 539.0 446.6C533.7 449.8 528.5 452.9 523.2 456.0C523.1 457.7 523.0 459.3 522.9 461.0C523.6 461.4 524.3 461.9 525.0 462.3C532.7 457.7 540.5 453.3 548.0 448.4C548.5 448.1 548.7 447.5 548.8 447.0C549.0 446.0 549.0 445.0 548.8 444.0C548.7 443.5 548.5 442.8 548.0 442.6C540.8 438.0 533.5 433.7 526.0 429.7C525.4 429.4 524.7 429.6 524.0 429.5Z"/>
+              <path id="wing-3" d="M543.0 480.0C534.3 480.8 525.6 482.2 517.0 483.9C500.9 487.1 485.1 491.4 469.0 494.7C464.4 495.6 459.7 496.1 455.0 496.5C449.3 496.9 443.5 496.8 437.8 497.0C441.2 501.5 444.3 506.3 448.0 510.6C453.0 516.5 458.4 522.1 464.0 527.4C468.1 531.3 472.5 534.9 477.0 538.2C481.5 541.5 486.1 544.5 491.0 547.2C496.5 550.2 502.2 552.8 508.0 555.1C513.5 557.3 519.2 559.2 525.0 560.4C532.2 561.9 539.6 562.8 547.0 563.3C551.3 563.6 555.7 563.5 560.0 562.8C566.1 561.7 572.1 559.7 578.1 558.0C580.8 557.2 583.4 556.2 586.0 555.2C586.8 554.8 587.6 554.4 588.5 554.0C588.3 553.9 588.2 553.7 588.0 553.7C583.0 554.1 578.0 555.1 573.0 555.2C566.7 555.3 560.3 555.1 554.0 554.5C548.3 553.8 542.6 552.7 537.0 551.4C531.2 549.9 525.5 548.2 520.0 546.1C514.2 543.8 508.5 541.1 503.0 538.2C497.5 535.2 492.1 531.9 487.0 528.2C480.7 523.5 474.8 518.4 469.0 513.1C466.9 511.3 465.3 509.1 463.4 507.0C463.6 506.7 463.7 506.3 464.0 506.2C468.6 505.3 473.4 505.0 478.0 504.1C481.7 503.4 485.4 502.5 489.0 501.5C503.4 497.7 517.5 493.2 532.0 489.9C540.6 487.9 549.3 486.5 558.0 485.6C566.0 484.7 574.0 484.6 582.0 484.6C586.7 484.6 591.4 485.1 596.0 485.7C600.0 486.1 604.0 486.7 608.0 487.6C613.4 488.8 618.7 490.4 624.0 491.7C624.1 491.5 624.2 491.2 624.4 491.0C623.6 490.6 622.8 490.2 622.0 489.9C617.2 488.2 612.4 486.3 607.4 485.0C601.0 483.3 594.5 482.0 588.0 480.8C585.0 480.3 582.0 480.0 579.0 479.8C574.0 479.4 569.0 479.1 564.0 479.2C557.0 479.2 550.0 479.3 543.0 480.0Z M537.0 500.6C536.4 500.7 535.9 501.4 535.9 502.0C535.5 515.0 535.9 528.0 535.9 541.0C536.3 541.2 536.6 541.7 537.0 541.7C541.0 541.9 545.0 541.6 549.0 541.5C549.2 540.0 549.5 538.5 549.5 537.0C549.5 536.7 549.3 536.3 549.0 536.3C547.0 535.9 545.0 536.2 543.0 535.8C542.6 535.7 542.2 535.4 542.2 535.0C541.9 526.0 541.8 517.0 542.1 508.0C542.1 507.4 542.5 506.7 543.0 506.6C545.0 506.0 547.1 506.2 549.2 506.0C549.2 504.3 549.3 502.7 549.3 501.0C545.2 500.9 541.1 500.3 537.0 500.6Z M564.0 500.7C563.8 501.1 563.5 501.5 563.5 502.0C563.4 503.3 563.6 504.7 563.7 506.0C565.8 506.2 567.9 506.2 570.0 506.5C570.4 506.5 570.8 506.6 571.0 506.9C571.2 507.2 571.3 507.6 571.3 508.0C571.4 516.7 571.6 525.3 571.2 534.0C571.2 534.7 570.7 535.7 570.0 535.9C568.1 536.4 566.0 535.8 564.0 536.1C563.7 536.2 563.4 536.6 563.4 537.0C563.3 538.3 563.5 539.7 563.5 541.0C564.0 541.2 564.5 541.6 565.0 541.6C568.7 541.8 572.3 541.7 576.0 541.6C576.4 541.6 576.8 541.6 577.0 541.3C577.3 541.0 577.4 540.5 577.4 540.0C577.5 527.3 577.6 514.7 577.4 502.0C577.4 501.6 577.3 501.2 577.0 500.9C576.8 500.7 576.3 500.7 576.0 500.6C572.0 500.6 568.0 500.7 564.0 500.7Z"/>
+            </defs>
+            <g fill="url(#bg)" fill-rule="evenodd">
+              <g class="blur">
+                <use href="#wing-b" class="wb b1"/><use href="#wing-1" class="f1 b1"/><use href="#wing-2" class="f2 b1"/><use href="#wing-3" class="f3 b1"/>
+                <use href="#wing-b" class="wb b2"/><use href="#wing-1" class="f1 b2"/><use href="#wing-2" class="f2 b2"/><use href="#wing-3" class="f3 b2"/>
+                <use href="#wing-b" class="wb b3"/><use href="#wing-1" class="f1 b3"/><use href="#wing-2" class="f2 b3"/><use href="#wing-3" class="f3 b3"/>
+              </g>
+              <path class="body" d="M755.0 362.0C750.9 362.6 747.0 363.6 743.0 364.7C740.3 365.5 737.6 366.4 735.0 367.5C731.9 368.8 728.9 370.2 726.0 371.8C722.2 373.9 718.4 376.0 715.0 378.7C709.4 383.1 703.9 387.8 699.0 393.0C690.0 402.6 682.4 413.4 673.5 423.0C669.4 427.4 664.6 431.0 660.2 435.0C663.1 434.7 666.2 435.1 669.0 434.1C672.3 433.1 675.2 431.1 678.0 429.1C682.9 425.4 687.5 421.3 692.0 417.1C698.8 410.8 705.1 403.9 712.0 397.6C714.8 395.1 717.9 392.8 721.0 390.6C723.6 388.8 726.2 387.0 729.0 385.5C733.2 383.3 737.6 381.3 742.0 379.5C744.9 378.4 747.9 377.5 751.0 376.8C755.3 375.9 759.6 375.0 764.0 374.6C767.3 374.3 770.7 374.5 774.0 374.6C777.0 374.8 780.0 374.9 783.0 375.5C787.1 376.2 791.1 377.3 795.0 378.5C797.7 379.4 800.4 380.5 803.0 381.7C806.8 383.5 810.5 385.4 814.0 387.6C817.2 389.6 820.1 392.0 823.0 394.5C826.2 397.2 829.1 400.2 832.0 403.2C834.9 406.4 837.8 409.6 840.4 413.0C841.8 414.8 842.5 417.1 843.9 419.0C844.1 419.4 844.6 419.5 845.0 419.6C858.3 423.4 871.7 426.8 885.0 430.6C896.5 433.9 907.8 437.5 919.2 441.0C918.5 441.1 917.7 441.4 917.0 441.2C916.6 441.2 916.4 440.6 916.0 440.5C908.0 438.7 900.1 436.9 892.0 435.6C884.0 434.3 876.0 433.4 868.0 432.7C859.4 432.1 850.7 431.7 842.0 431.7C834.7 431.7 827.3 432.0 820.0 432.7C813.3 433.4 806.6 434.4 800.0 435.8C793.3 437.2 786.6 438.9 780.0 440.9C774.6 442.6 769.2 444.6 764.0 446.9C758.2 449.5 752.5 452.6 747.0 455.8C743.9 457.6 740.9 459.7 738.0 461.8C734.6 464.4 731.2 467.1 728.0 469.9C725.4 472.1 722.9 474.5 720.5 477.0C717.9 479.7 715.4 482.5 713.0 485.5C710.9 488.0 708.9 490.7 707.0 493.4C704.5 497.2 702.1 501.0 699.9 505.0C697.0 510.5 694.2 516.2 691.8 522.0C691.5 522.6 691.9 523.3 692.0 523.9C694.6 519.9 696.9 515.8 699.8 512.0C703.1 507.5 706.6 503.1 710.5 499.0C715.4 494.0 720.6 489.2 726.0 484.8C730.4 481.1 735.1 477.7 740.0 474.7C745.8 471.0 751.8 467.7 758.0 464.7C763.5 462.0 769.2 459.8 775.0 457.8C780.3 455.9 785.6 454.1 791.0 452.8C797.8 451.2 804.7 450.3 811.5 449.0C807.7 451.6 803.7 453.9 800.0 456.7C797.1 458.9 794.5 461.4 791.9 464.0C789.0 466.9 786.2 469.8 783.7 473.0C780.8 476.5 778.1 480.1 775.8 484.0C772.1 490.2 768.4 496.4 765.5 503.0C758.6 518.4 753.0 534.4 746.3 550.0C744.6 554.1 742.6 558.1 740.3 562.0C736.5 568.5 732.5 574.8 728.2 581.0C725.5 584.9 722.4 588.5 719.2 592.0C715.4 596.3 711.4 600.5 707.0 604.3C701.6 609.0 695.9 613.3 690.0 617.5C685.5 620.6 680.8 623.5 676.0 626.2C671.4 628.7 666.8 631.1 662.0 633.2C656.4 635.8 650.8 638.2 645.0 640.4C638.1 643.0 631.1 645.5 624.0 647.5C607.4 652.0 590.6 655.4 574.0 659.9C566.6 661.9 559.3 664.7 552.0 667.1C558.3 666.8 564.7 666.7 571.0 666.2C580.0 665.5 589.0 664.7 598.0 663.4C606.7 662.2 615.4 660.4 624.0 658.5C630.7 657.0 637.4 655.1 644.0 653.2C649.1 651.8 654.1 650.2 659.0 648.3C666.1 645.6 673.1 642.7 680.0 639.4C685.1 637.0 690.2 634.3 695.0 631.3C700.5 627.8 705.8 624.1 711.0 620.1C715.1 617.0 719.0 613.6 722.8 610.0C726.7 606.2 730.5 602.2 734.1 598.0C737.3 594.2 740.3 590.1 743.2 586.0C745.7 582.4 748.2 578.8 750.2 575.0C754.1 567.8 757.9 560.5 761.0 552.9C767.7 536.4 773.1 519.5 779.7 503.0C781.4 498.9 783.5 494.9 785.6 491.0C787.1 488.2 788.8 485.5 790.6 483.0C793.8 478.5 797.0 474.1 800.7 470.0C803.9 466.6 807.4 463.5 811.0 460.6C814.1 458.1 817.6 455.9 821.0 453.8C823.6 452.3 826.2 450.8 829.0 449.7C833.9 447.7 838.8 445.6 844.0 444.6C850.9 443.2 858.0 442.8 865.0 442.6C873.0 442.4 881.0 442.8 889.0 443.4C895.0 443.8 901.1 444.5 907.0 445.6C916.1 447.2 925.1 449.2 934.0 451.6C942.5 453.8 950.8 456.6 959.0 459.6C965.5 462.0 971.8 464.6 978.0 467.6C986.3 471.7 994.2 476.5 1002.3 481.0C1002.2 480.7 1002.2 480.3 1002.0 480.0C999.1 476.9 996.2 473.8 993.0 471.0C988.5 467.1 983.8 463.4 979.0 459.9C975.5 457.3 971.8 455.0 968.0 452.8C963.7 450.4 959.4 448.0 955.0 445.8C947.8 442.3 940.4 438.9 933.0 435.8C926.8 433.2 920.4 430.9 914.0 428.7C900.4 424.1 886.5 420.2 873.0 415.4C865.2 412.7 857.6 409.5 850.0 406.1C849.0 405.6 848.2 404.8 847.5 404.0C844.3 400.4 841.5 396.5 838.3 393.0C835.7 390.2 832.9 387.4 830.0 384.9C826.2 381.7 822.2 378.6 818.0 375.9C814.5 373.6 810.8 371.5 807.0 369.8C802.8 367.8 798.4 366.2 794.0 364.9C789.7 363.6 785.4 362.5 781.0 361.9C776.7 361.3 772.3 361.1 768.0 361.1C763.7 361.1 759.3 361.4 755.0 362.0Z M786.0 396.8C784.6 397.2 783.2 397.7 782.0 398.5C780.7 399.5 779.6 400.7 778.7 402.0C778.1 402.9 777.7 403.9 777.6 405.0C777.4 406.3 777.4 407.7 777.5 409.0C777.7 410.0 778.1 411.1 778.6 412.0C779.3 413.1 780.0 414.2 781.0 415.1C782.2 416.1 783.5 416.9 785.0 417.4C786.3 417.9 787.7 418.0 789.0 417.9C790.7 417.7 792.5 417.1 794.0 416.3C795.2 415.6 796.2 414.5 797.0 413.3C797.9 411.9 798.5 410.3 799.0 408.7C799.2 407.9 799.3 406.9 799.0 406.0C798.6 404.3 798.0 402.7 797.0 401.2C796.1 399.9 794.8 398.9 793.5 398.0C792.5 397.3 791.2 397.0 790.0 396.8C788.7 396.6 787.3 396.6 786.0 396.8Z M716.0 428.7C711.5 431.1 707.2 433.9 703.0 436.8C700.4 438.7 698.0 440.8 695.6 443.0C693.9 444.5 692.3 446.2 691.0 448.0C688.9 450.8 686.4 453.6 685.4 457.0C684.4 460.3 685.1 464.0 685.0 467.4C686.9 464.0 688.5 460.3 690.6 457.0C692.8 453.5 695.2 450.1 697.8 447.0C701.4 442.8 705.3 438.8 709.3 435.0C711.8 432.7 714.6 431.0 717.3 429.0C716.9 428.9 716.4 428.5 716.0 428.7Z M716.0 529.9C715.3 530.0 714.6 530.1 714.0 530.5C713.2 530.9 712.5 531.4 712.0 532.1C711.5 532.6 711.2 533.3 711.1 534.0C710.9 535.0 711.0 536.0 711.2 537.0C711.3 537.7 711.6 538.5 712.0 539.0C712.8 539.8 713.8 540.7 714.9 541.0C716.2 541.4 717.7 541.7 719.0 541.1C720.4 540.5 721.4 539.2 722.0 537.8C722.5 536.6 722.5 535.2 722.1 534.0C721.7 532.8 720.7 531.9 719.8 531.0C719.3 530.5 718.7 530.2 718.0 530.0C717.4 529.8 716.7 529.8 716.0 529.9Z M711.0 550.9C709.8 551.4 708.6 552.1 707.7 553.0C707.2 553.5 707.0 554.3 706.9 555.0C706.8 555.9 706.7 556.8 707.0 557.6C707.5 558.9 708.2 560.2 709.3 561.0C710.4 561.8 711.9 562.0 713.3 562.0C714.2 562.0 715.1 561.5 715.8 561.0C716.5 560.5 717.3 559.8 717.6 559.0C718.0 557.7 718.1 556.3 718.0 555.0C717.9 554.3 717.5 553.6 717.0 553.0C716.5 552.4 715.7 551.8 715.0 551.4C714.4 551.0 713.7 550.7 713.0 550.7C712.3 550.6 711.6 550.6 711.0 550.9Z M639.0 580.6C630.9 585.1 622.8 589.8 615.0 594.7C614.2 595.2 613.4 596.0 613.1 597.0C612.8 598.3 613.1 599.7 613.4 601.0C613.4 601.2 613.8 601.3 614.0 601.5C622.3 606.5 630.5 611.7 639.0 616.4C639.3 616.6 639.8 616.3 640.1 616.0C640.3 615.8 640.4 615.3 640.4 615.0C640.4 613.2 640.1 611.4 640.0 609.7C634.1 606.1 628.1 602.8 622.3 599.0C622.0 598.8 622.2 598.3 622.1 598.0C628.1 594.4 634.8 591.8 640.0 587.2C641.3 586.0 640.4 583.7 640.4 582.0C640.4 581.6 640.1 581.2 640.0 580.9C639.7 580.8 639.3 580.5 639.0 580.6Z M655.0 580.8C654.7 581.2 654.1 581.5 654.1 582.0C653.9 583.7 654.3 585.3 654.4 587.0C660.4 590.7 666.5 594.3 672.5 598.0C672.3 598.5 672.4 599.1 672.0 599.4C666.2 603.1 660.0 606.4 654.0 609.9C654.0 611.6 653.5 613.4 654.0 615.0C654.2 615.8 655.3 616.0 656.0 616.5C658.3 614.9 660.6 613.1 663.0 611.6C668.9 608.0 675.6 605.5 681.0 601.2C682.1 600.3 681.6 598.4 681.6 597.0C681.6 596.5 681.4 595.9 681.0 595.6C673.2 590.5 665.2 585.5 657.0 580.9C656.4 580.5 655.7 580.8 655.0 580.8Z"/>
+              <path class="tail" d="M624.0 538.9C613.3 546.4 602.8 554.0 592.0 561.3C572.4 574.6 552.5 587.4 533.0 600.7C526.9 604.9 520.8 609.3 515.0 613.9C508.2 619.3 501.5 624.9 495.0 630.8C489.7 635.6 484.7 640.8 479.8 646.0C477.0 648.9 474.4 651.9 471.9 655.0C467.4 660.6 463.0 666.2 458.9 672.0C456.3 675.5 454.0 679.3 451.7 683.0C448.9 687.6 446.2 692.3 443.7 697.0C440.5 702.9 437.4 708.9 434.7 715.0C430.8 723.9 427.3 732.9 423.9 742.0C422.0 747.3 420.2 752.6 418.7 758.0C416.3 766.9 414.0 775.9 412.0 785.0C411.2 788.6 411.0 792.3 410.4 796.0C410.6 796.1 410.8 796.4 411.0 796.3C413.1 795.4 415.0 794.3 417.0 793.2C425.4 788.6 433.8 784.2 442.0 779.2C450.3 774.1 458.5 768.7 466.4 763.0C471.5 759.3 476.4 755.3 481.0 751.1C486.6 746.0 491.9 740.6 497.0 735.0C498.4 733.5 499.6 731.8 500.4 730.0C503.6 723.1 506.4 716.0 509.0 708.9C509.3 708.0 509.0 707.0 509.0 706.0C508.7 706.1 508.3 706.1 508.0 706.2C506.9 704.5 505.5 702.9 504.7 701.0C504.2 699.9 503.5 698.5 504.0 697.3C508.7 686.6 514.9 676.6 520.0 666.0C521.6 662.8 522.9 659.4 524.0 656.0C524.3 655.3 524.0 654.5 524.0 653.7C517.1 665.5 510.6 677.4 503.4 689.0C499.0 696.2 494.3 703.2 489.3 710.0C484.5 716.5 479.5 722.8 474.0 728.7C467.7 735.4 461.1 741.8 454.2 748.0C448.7 753.0 442.9 757.6 437.0 762.1C436.8 762.3 436.4 762.0 436.1 762.0C438.7 754.7 441.0 747.2 443.9 740.0C446.9 732.2 450.2 724.6 453.8 717.0C456.5 711.2 459.5 705.6 462.6 700.0C466.4 693.2 470.5 686.6 474.7 680.0C477.5 675.6 480.6 671.2 483.7 667.0C487.5 661.9 491.4 656.8 495.6 652.0C500.3 646.5 505.3 641.2 510.4 636.0C515.8 630.5 521.4 625.1 527.2 620.0C533.6 614.3 540.2 608.8 547.0 603.6C555.1 597.4 563.6 591.6 572.0 585.7C572.3 585.5 572.7 585.4 573.0 585.3C573.1 585.5 573.3 585.8 573.4 586.0C570.1 590.3 566.5 594.5 563.5 599.0C559.9 604.5 556.5 610.1 553.5 616.0C549.9 623.2 546.6 630.5 543.6 638.0C540.3 646.2 537.4 654.6 534.7 663.0C531.3 673.6 528.7 684.4 525.5 695.0C523.6 701.4 521.5 707.7 519.2 714.0C516.6 721.1 513.9 728.2 510.6 735.0C507.2 741.9 503.4 748.5 499.3 755.0C496.4 759.6 492.8 763.7 489.6 768.0C489.7 768.3 489.9 768.5 490.0 768.8C493.7 766.9 497.4 765.3 501.0 763.2C506.5 760.0 511.9 756.8 517.0 753.1C522.3 749.3 527.5 745.4 532.4 741.0C537.6 736.3 542.5 731.2 547.2 726.0C550.1 722.8 552.8 719.5 555.3 716.0C558.7 711.1 562.1 706.2 565.1 701.0C568.8 694.5 572.0 687.8 575.1 681.0C576.3 678.4 577.2 675.7 578.0 673.0C578.2 672.6 578.0 672.3 578.0 671.9C574.5 672.3 570.2 670.8 567.4 673.0C563.0 676.4 561.5 682.4 558.4 687.0C554.8 692.1 551.2 697.2 547.3 702.0C542.4 708.2 537.1 714.0 532.0 720.0C531.7 719.7 531.5 719.3 531.2 719.0C533.9 710.7 536.8 702.4 539.1 694.0C542.5 681.7 545.0 669.2 548.5 657.0C551.2 647.9 554.1 638.8 557.5 630.0C560.4 622.5 564.0 615.2 567.5 608.0C569.0 604.9 570.8 601.9 572.6 599.0C575.2 594.9 577.7 590.8 580.7 587.0C586.4 579.5 592.2 572.0 598.6 565.0C606.7 556.3 615.8 548.5 624.1 540.0C624.3 539.7 624.0 539.3 624.0 538.9Z"/>
+              <use href="#wing-b" class="wb"/>
+              <use href="#wing-1" class="f1"/>
+              <use href="#wing-2" class="f2"/>
+              <use href="#wing-3" class="f3"/>
+            </g>
+          </svg>
+        </div></div>
+        <i class="spark" id="spark" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
+      </div>
+    </div>
+
+    <div>
+      <h1 class="rv">An editor for working with coding agents.</h1>
+      <p class="lede rv">Claude Code, Codex and many others, beside your code. You follow every step they take, answer when they ask and review what they changed.</p>
+      <div class="cta rv">
+        <a class="btn" href="#film">See it at work</a>
+        <a class="link" href="#get">Coming soon</a>
+      </div>
+      <p class="req rv">Native and light. On macOS first, with Linux and Windows on the way.</p>
+    </div>
+  </div>
+
+  <!-- One turn of an agent. The film stops at data-ask, where the agent asks,
+       and the buttons over it answer (the bird does, when nobody has). The
+       times come from the recording: see README.md. -->
+  <div class="wide">
+    <div class="shot film rv" id="film" data-ask="10.78" data-go="11.53" data-end="26.97">
+      <video id="demo" muted playsinline preload="metadata" controls poster="/img/film.avif"
+        aria-label="Arin at work. A message to Claude Code asks for a longer wait between retries. The agent reads two files, changes three and asks for permission to run the tests. Its changes are then reviewed, one line gets a comment, and the change is ready to commit.">
+        <source src="/img/arin-phone.mp4" type="video/mp4" media="(max-width:640px)">
+        <source src="/img/arin.mp4" type="video/mp4">
+      </video>
+      <script>if(matchMedia("(max-width:640px)").matches)document.getElementById("demo").poster="/img/film-phone.avif"</script>
+      <video class="deny" id="deny" muted playsinline preload="none" aria-hidden="true" tabindex="-1">
+        <source src="/img/deny-phone.mp4" type="video/mp4" media="(max-width:640px)">
+        <source src="/img/deny.mp4" type="video/mp4">
+      </video>
+      <div class="answers" id="answers" hidden>
+        <button type="button" class="b1" data-a="allow" aria-label="Allow npm test"></button>
+        <button type="button" class="b2" data-a="allow" aria-label="Always allow npm test"></button>
+        <button type="button" class="b3" data-a="deny" aria-label="Deny npm test"></button>
+      </div>
+      <button type="button" class="toggle" id="toggle" aria-label="Pause the film" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="pa" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="pl" d="M5 3l8 5-8 5z"/></svg>
+      </button>
+    </div>
+    <ol class="chaps rv" id="chaps">
+      <li data-t="0"><button type="button" disabled><i></i><b>Ask</b><span>Say what you want. The file you have open goes with it, or the lines you select.</span></button></li>
+      <li data-t="2.95"><button type="button" disabled><i></i><b>Follow</b><span>Each thing the agent does is a step you can open: what it read, what it changed, what it ran.</span></button></li>
+      <li data-t="10.78"><button type="button" disabled><i></i><b>Answer</b><span>When it needs permission, it asks in the conversation. <span class="yours">This one waits for you: allow it or deny it.</span></span></button></li>
+      <li data-t="16.53"><button type="button" disabled><i></i><b>Review</b><span>After the turn, read every file it changed. Comment on a line, or put a file back.</span></button></li>
+      <li data-t="22.23"><button type="button" disabled><i></i><b>Commit</b><span>With your own Git, your hooks and your signature. Take the whole change or a piece of it.</span></button></li>
+    </ol>
+    <p class="now" id="now"></p>
+    <p class="made rv">Recorded in Arin. The project is invented, and the agent follows a script.</p>
+  </div>
+
+  <section id="agents" class="wrap">
+    <h2>Bring the agents you&nbsp;already&nbsp;use.</h2>
+    <p class="names"><b>Claude Code</b> and <b>Codex</b>, of course. Also <b>Gemini CLI</b>, <b>OpenCode</b>, <b>GitHub Copilot</b>, <b>goose</b>, <b>Cursor</b>, <b>Kiro</b> and any other that speaks the Agent Client Protocol.</p>
+    <div class="facts">
+      <div><h3>Your own installation</h3><p>Arin runs the agent you have, set up as you have it. If you have none, Arin can install it for you.</p></div>
+      <div><h3>Your own account</h3><p>You sign in to the agent, not to Arin, which never sees your credentials. Work and personal accounts can sit side by side.</p></div>
+      <div><h3>Free to change your mind</h3><p>A conversation can move from one agent to another halfway and go on from there.</p></div>
+    </div>
+  </section>
+
+  <section class="fleet" aria-labelledby="fleet-h">
+    <div class="wrap head">
+      <h2 id="fleet-h">Several at once, out of each other’s way.</h2>
+      <p class="sub">Three conversations about the same project, side by side in a window of their own.</p>
+    </div>
+    <div class="wide">
+      <div class="shot" data-perch='{"x":86.2,"y":60.4,"w":150,"f":-1}' data-perch-s='{"x":62,"y":37,"w":92,"f":-1,"r":-24}'>
+        <picture>
+          <source media="(max-width:640px)" srcset="/img/fleet-phone.avif" width="776" height="680">
+          <img src="/img/fleet.avif" width="2200" height="1229" loading="lazy" alt="Three agents side by side in Arin. Claude Code has finished keeping failed deliveries and has written to the third conversation. Codex is starting a server to look at a chart. OpenCode has received the message and is running its tests again.">
+        </picture>
+      </div>
+      <div class="notes">
+        <div><h3>On its own branch</h3><p>Each one can work in a Git worktree: another folder and another branch. Your files stay as you left them until you merge.</p></div>
+        <div><h3>With the agent that suits it</h3><p>Claude Code in the first, Codex in the second, OpenCode in the third.</p></div>
+        <div><h3>And they can talk</h3><p>The first has just told the third what it learned. Arin carries the message, and wakes the other agent if it had stopped.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap beside r">
+    <div>
+      <h2>See who is doing what.</h2>
+      <p class="sub">Agents start other agents. The map shows them all: who started each one, what it is doing now and what it came back with.</p>
+      <p class="sub">When one of them needs you, it turns amber, and you answer it right there.</p>
+    </div>
+    <div class="shot" data-perch='{"x":34.6,"y":31,"w":140,"f":1}' data-perch-s='{"x":37,"y":22.6,"w":88,"f":-1,"r":10}'>
+      <picture>
+        <source media="(max-width:640px)" srcset="/img/map-phone.avif" width="600" height="690">
+        <img src="/img/map.avif" width="1770" height="900" loading="lazy" alt="The agent map: a conversation called Get 2.0 ready has started three agents. One waits for permission, in amber, with a button to answer it. Another has started an agent of its own and a command. The third has finished. A prompt runs every ten minutes.">
+      </picture>
+    </div>
+  </section>
+
+  <!-- One conversation, seen on two machines. The button over "Allow" answers it on
+       both: two pictures of each, before and after. -->
+  <section id="machines" aria-labelledby="machines-h">
+    <div class="wrap head">
+      <h2 id="machines-h">Your other machines, in the same list.</h2>
+      <p class="sub">Leave the long work on the one that can take it and follow it from the one in front of you. Read, answer, review, start another: it is all as if it were here.</p>
+    </div>
+    <div class="wide pair" id="pair">
+      <div class="shot there">
+        <img src="/img/there.avif" width="1840" height="1150" loading="lazy" alt="Arin on a Mac Studio, with the project open. Beside the code, the agent asks for permission to run a load test with 500,000 deliveries.">
+        <img class="after" src="/img/there-done.avif" width="1840" height="1150" loading="lazy" alt="">
+      </div>
+      <div class="shot here" id="here" data-perch='{"x":82.5,"y":34.8,"w":136,"f":-1}' data-perch-s='{"x":81,"y":29.6,"w":86,"f":-1,"r":-8}'>
+        <picture>
+          <source media="(max-width:640px)" srcset="/img/here-phone.avif" width="960" height="1096">
+          <img src="/img/here.avif" width="1440" height="1120" loading="lazy" alt="Arin on a laptop, with the same conversation and the same question. Its list has three conversations of This Mac and three of the Mac Studio, which is connected.">
+        </picture>
+        <picture class="after">
+          <source media="(max-width:640px)" srcset="/img/here-done-phone.avif" width="960" height="1096">
+          <img src="/img/here-done.avif" width="1440" height="1120" loading="lazy" alt="">
+        </picture>
+        <button type="button" class="allow" id="allow" aria-label="Allow the load test" hidden></button>
+      </div>
+      <p class="said" id="said" tabindex="-1" aria-live="polite">The same question on both. Answer it on either.</p>
+    </div>
+    <div class="wrap">
+      <div class="four">
+        <div><h3>Paired once</h3><p>Paste the link the other one shows, or check that both screens show the same six digits. It is off until you turn it on.</p></div>
+        <div><h3>Nobody in between</h3><p>They talk directly, over your network or your own VPN, and the channel is encrypted with <span class="nw">post-quantum</span> keys.</p></div>
+        <div><h3>Everything stays there</h3><p>The agents, the files and the accounts are the other machine’s. This one keeps no copy of the conversations.</p></div>
+        <div><h3>As far as you allow</h3><p>Each machine you pair can act or only watch. Its terminals need a permission of their own, and you can revoke it all at any moment.</p></div>
+      </div>
+      <p class="next"><b>Next, your phone.</b> Arin for iPhone and Android is on its way to the stores, to follow your agents from the sofa, answer them and review what they changed.</p>
+    </div>
+  </section>
+
+  <section id="review" class="wrap beside l">
+    <div class="shot" data-perch='{"x":19.2,"y":48,"w":120,"f":1}' data-perch-s='{"x":36.5,"y":37.6,"w":88,"f":1,"r":13}'>
+      <picture>
+        <source media="(max-width:640px)" srcset="/img/review-phone.avif" width="820" height="660">
+        <img src="/img/review.avif" width="1560" height="1060" loading="lazy" alt="The changes of a turn in Arin: three files, the new lines of retry.ts in green, and a comment being written on line 5: Ten minutes is long. Make it five minutes.">
+      </picture>
+    </div>
+    <div>
+      <h2>Review it like a pull request.</h2>
+      <p class="sub">Every turn ends with the list of files it changed, whoever changed them: an edit or a command. Write your comments on the lines, and the agent gets them all in one message.</p>
+      <p class="sub">What you don’t want, you put back, one file at a time.</p>
+    </div>
+  </section>
+
+  <section id="features" class="wrap">
+    <div class="head">
+      <h2>Small, not bare.</h2>
+      <p class="sub">Around the agents there is a whole editor, with the parts you use all day built in.</p>
+    </div>
+    <dl class="list">
+      <div><dt>Editor</dt><dd>Tabs and groups, several carets, syntax colours, and a Vim mode with registers, macros and the mappings in your vimrc.</dd></div>
+      <div><dt>Source control</dt><dd>One repository or several. Stage a file or a single change, solve conflicts, fetch, pull and push, never forced.</dd></div>
+      <div><dt>Language servers</dt><dd>Problems, definitions, references, renames and completion, from the servers you choose to run.</dd></div>
+      <div><dt>Terminal and tasks</dt><dd>Your shell in tabs and splits, back as you left them. Tasks from <span class="mono">.vscode/tasks.json</span> work as they are.</dd></div>
+      <div><dt>Completions</dt><dd>Grey text as you type, from GitHub Copilot or from a model of your own.</dd></div>
+      <div><dt>Search</dt><dd>One palette for commands and files. Find and replace across a project, or all of them.</dd></div>
+      <div><dt>Limits and cost</dt><dd>What each conversation used, what is left of your plan and when it starts again.</dd></div>
+      <div><dt>Your text is safe</dt><dd>Unsaved changes survive a crash, and Arin warns you when a file changed under you.</dd></div>
+      <div><dt>Questions</dt><dd>When an agent has doubts, it asks with options to pick from. You choose, and it goes on.</dd></div>
+      <div><dt>Yours to shape</dt><dd>Themes, VS Code’s included, every shortcut, and settings in plain JSON. Light and dark follow your system.</dd></div>
+    </dl>
+    <p class="src">There are no plugins, and that is on purpose.</p>
+  </section>
+
+  <section id="light" class="wrap">
+    <div class="head">
+      <h2>Light as its bird.</h2>
+      <p class="sub">Written in Rust, with the controls of the system it runs on. There is no browser inside and nothing indexing your disk in the background.</p>
+    </div>
+    <div class="scale">
+      <p class="who"><b>Arin</b>, with a project open</p>
+      <div class="row arin" data-perch='{"x":15.8,"y":50,"w":150,"f":-1,"far":1}' data-perch-s='{"x":62,"y":50,"w":84,"f":-1,"far":1}'><div class="fill"></div><span class="fig" id="fig">24 MB</span></div>
+      <p class="who"><b>VS Code</b>, with the same project open</p>
+      <div class="row other"><div class="fill"></div><span class="fig">749 MB</span></div>
+    </div>
+    <p class="src">Memory on the same Mac on December 22, 2026, a minute after opening Arin’s own source: Arin 0.1.0, and VS Code 1.151 with a new profile and no extensions. Arin takes more as you use it, some 200&nbsp;MB after a day of work with agents. The agents are programs of their own, with their own memory.</p>
+  </section>
+
+  <section id="get" class="wrap">
+    <div class="get">
+      <div>
+        <h2 data-perch='{"x":65,"y":32,"w":112,"f":-1}' data-perch-s='{"x":64,"y":40,"w":84,"f":-1}'>Coming soon.</h2>
+        <p class="sub">Arin is early, and used every day by the person who makes it. When it comes out, its download and its source will be here.</p>
+      </div>
+      <dl class="soon">
+        <div><dt>For your computer</dt><dd>A Mac with Apple silicon and macOS 14 or later, first. Linux and Windows are on the way.</dd></div>
+        <div><dt>Free software</dt><dd>To use, study, share and change, under the <a class="link" href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>.</dd></div>
+        <div><dt>Any questions?</dt><dd>Write to <!--email_off--><a class="link" href="mailto:hello@longrain.io">hello@longrain.io</a><!--/email_off-->.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="line"><span class="sp">© 2026 Long Rain LLC</span>
+    <a href="https://longrain.io/">Long Rain</a>
+    <a href="https://github.com/thelongrain">GitHub</a>
+    <a href="/legal.html">Legal and privacy</a></p>
+  <p class="fine">Claude Code, Codex, VS Code and the other names on this page belong to their owners. Arin is not affiliated with them.</p>
+</footer>
+
+<script>
+// The menu, on a phone.
+(function () {
+  var b = document.getElementById("more"), l = document.getElementById("links");
+  function set(on) {
+    b.setAttribute("aria-expanded", on);
+    b.setAttribute("aria-label", on ? "Close the menu" : "Menu");
+    l.classList.toggle("open", on);
+  }
+  b.addEventListener("click", function () { set(b.getAttribute("aria-expanded") !== "true"); });
+  l.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && l.classList.contains("open")) { set(false); b.focus(); } });
+  document.addEventListener("click", function (e) { if (!e.target.closest("nav")) set(false); });
+})();
+var $ = function (id) { return document.getElementById(id); };
+var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var small = matchMedia("(max-width:640px)");
+var quiet = false;   // the button in the menu: nothing moves by itself
+
+// The wave starts at the beak's tip: where that is on the page, and for
+// each piece it uncovers, when it gets there and which way it pushes.
+(function () {
+  if (still) return;
+  var r = $("slot").getBoundingClientRect();
+  var bx = r.left + r.width * 96.35 / 100, by = r.top + r.height * 47.03 / 100;
+  var root = document.documentElement.style;
+  root.setProperty("--bx", bx + "px");
+  root.setProperty("--by", by + "px");
+  document.querySelectorAll(".rv").forEach(function (el) {
+    var b = el.getBoundingClientRect();
+    var dx = b.left + b.width / 2 - bx, dy = b.top + b.height / 2 - by, d = Math.hypot(dx, dy) || 1;
+    // Below what shows: there when scrolled to, nothing to wait for.
+    el.style.setProperty("--d", (b.top > innerHeight * 1.2 ? 0.5 : Math.min(d / 2400, 0.6)).toFixed(3) + "s");
+    el.style.setProperty("--px", (dx / d * 16).toFixed(1) + "px");
+    el.style.setProperty("--py", (dy / d * 16).toFixed(1) + "px");
+  });
+})();
+
+// The bird. It lives by the heading; as the page is read it flies to what
+// each part is about (`data-perch`: where its beak goes, in percent of that
+// picture; `w`, how wide it is there, in pixels; `f`, which way it looks;
+// `data-perch-s` on a phone), and to the button the film waits for.
+// `Bird.go(perch)`, `Bird.peck(then)`.
+var Bird = (function () {
+  var slot = $("slot"), trip = $("trip"), bob = $("bob"), svg = slot.querySelector(".bird"), spark = $("spark");
+  if (still) return null;
+  var BX = 96.35 / 100, BY = 47.03 / 100;
+  var HOME = { home: true, el: slot };
+  var now = { x: 0, y: 0, s: 1, f: 1, r: 0 }, at = HOME, raf = 0, lit = null, busy = 0;
+
+  function beat(much) {
+    if (much) svg.classList.add("beating");
+    svg.style.transitionDuration = much ? ".2s" : "";   // up at once, down slowly
+    svg.style.setProperty("--beat", much);
+  }
+  svg.addEventListener("transitionend", function (e) {
+    if (e.propertyName === "--beat" && !+svg.style.getPropertyValue("--beat")) svg.classList.remove("beating");
+  });
+  function put(p) {
+    now = p;
+    trip.style.transform = "translate3d(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px,0) rotate(" + p.r.toFixed(2) + "deg) scale(" + (p.s * p.f).toFixed(4) + "," + p.s.toFixed(4) + ")";
+  }
+  // Where a perch is, as the way from home to it (home: nothing).
+  function place(q) {
+    if (q.home) return { x: 0, y: 0, s: 1, f: 1, r: 0 };
+    var a = slot.getBoundingClientRect(), b = q.el.getBoundingClientRect();
+    return {
+      x: b.left + b.width * q.x / 100 - (a.left + a.width * BX),
+      y: b.top + b.height * q.y / 100 - (a.top + a.height * BY),
+      s: q.w / a.width, f: q.f, r: q.r || 0
+    };
+  }
+  function light(q) {
+    if (lit && lit !== q.el) lit.classList.remove("lit");
+    lit = null;
+    if (!q.home && q.el.classList.contains("shot")) {
+      lit = q.el;
+      lit.style.setProperty("--lx", q.x + "%");
+      lit.style.setProperty("--ly", q.y + "%");
+      lit.classList.add("lit");
+    }
+  }
+  var ease = function (t) { return t < 0.22 ? 2.6 * t * t : 1 - 0.8742 * Math.pow((1 - t) / 0.78, 2.6); };
+  function go(q, then) {
+    if (q === at && !raf) { if (then) then(); return; }
+    cancelAnimationFrame(raf);
+    at = q;
+    var a = { x: now.x, y: now.y, s: now.s, f: now.f < 0 ? -1 : 1, r: now.r }, b = place(q);
+    // Left far behind: it comes in from the edge of what shows.
+    var home = slot.getBoundingClientRect(), y0 = home.top + home.height * BY + a.y, m = 140;
+    if (y0 < -m) a.y += -m - y0; else if (y0 > innerHeight + m) a.y -= y0 - innerHeight - m;
+    var dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    var ms = Math.max(620, Math.min(1250, 480 + d * 0.62)), t0 = performance.now();
+    // Out along a curve, a little above the straight way; it looks where it goes.
+    var way = Math.abs(dx) > 30 ? (dx > 0 ? 1 : -1) : b.f, up = Math.min(120, d * 0.16);
+    trip.style.setProperty("--away", q.home ? 0 : 1);
+    trip.style.willChange = "transform";
+    beat(1);
+    light({ home: true });
+    raf = requestAnimationFrame(function step(t) {
+      var k = Math.min(1, (t - t0) / ms), e = ease(k), bend = Math.sin(Math.PI * e);
+      // It turns as it leaves and, if it has to look the other way, as it arrives.
+      var f = k < 0.16 ? a.f + (way - a.f) * k / 0.16 : k > 0.74 ? way + (b.f - way) * (k - 0.74) / 0.26 : way;
+      if (Math.abs(f) < 0.06) f = f < 0 ? -0.06 : 0.06;
+      // Thrown forward while it is fast, back as it brakes.
+      var lean = k < 0.5 ? 15 * Math.sin(Math.PI * k / 0.5) : -12 * Math.sin(Math.PI * (k - 0.5) / 0.5);
+      put({
+        x: a.x + dx * e, y: a.y + dy * e - up * bend * (1 - k * 0.4),
+        s: a.s + (b.s - a.s) * e, f: f, r: a.r * (1 - e) + b.r * e + lean * (f < 0 ? -1 : 1)
+      });
+      if (k < 1) { raf = requestAnimationFrame(step); return; }
+      raf = 0;
+      put(b);
+      trip.style.willChange = "";
+      light(q);
+      beat(q.home ? 0 : 0.55);
+      clearTimeout(busy);
+      busy = setTimeout(function () { if (!raf) beat(0); }, 900);
+      if (then) then();
+    });
+  }
+  // A short lunge of the beak, and the flash at its tip.
+  function peck(then) {
+    if (quiet) { if (then) then(); return; }
+    beat(1);
+    bob.animate([
+      { translate: "0 0", rotate: "0deg" }, { translate: "-9% -5%", rotate: "-7deg", offset: 0.42, easing: "cubic-bezier(.6,0,.9,.4)" },
+      { translate: "3% 1.5%", rotate: "2deg", offset: 0.62 }, { translate: "0 0", rotate: "0deg" }
+    ], { duration: 560, easing: "ease-out" });
+    setTimeout(function () {
+      // The entrance's own flash, again.
+      spark.style.display = "none"; void spark.offsetWidth;
+      spark.classList.add("again"); spark.style.display = "";
+      if (then) then();
+    }, 320);
+    setTimeout(function () { beat(0); }, 900);
+  }
+  addEventListener("resize", function () { if (!raf) put(place(at.of ? perchOf(at.of) : at)); });
+
+  // Which perch: the one nearest the middle of what shows; home while its
+  // place shows. The film takes it when it asks (`call`), and lets it go.
+  var called = null;
+  function perchOf(el) {
+    var p = JSON.parse((small.matches && el.dataset.perchS) || el.dataset.perch);
+    p.el = el; p.of = el;
+    // Beside the figure, however wide it is.
+    if (p.far) {
+      var fig = $("fig");
+      if (el.contains(fig)) p.x = (fig.getBoundingClientRect().right - el.getBoundingClientRect().left + 22) / el.offsetWidth * 100;
+    }
+    return p;
+  }
+  var perches = [].slice.call(document.querySelectorAll("[data-perch]"));
+  function want() {
+    if (called) return called;
+    var h = slot.getBoundingClientRect();
+    if (h.bottom - h.height * 0.45 > 0) return HOME;
+    var best = null, far = innerHeight * 0.42;
+    perches.forEach(function (el) {
+      var p = perchOf(el), b = el.getBoundingClientRect(), y = Math.abs(b.top + b.height * p.y / 100 - innerHeight / 2);
+      if (y < far) { far = y; best = p; }
+    });
+    return best;
+  }
+  function look() {
+    if (quiet) return;
+    var q = want();
+    // Nothing of its own here and the film no longer needs it: away, up the page.
+    if (!q && at.key) q = HOME;
+    if (!q || (q.el === at.el && !!q.home === !!at.home && q.key === at.key)) return;
+    go(q, q.then);
+  }
+  var idle = 0;
+  addEventListener("scroll", function () { clearTimeout(idle); idle = setTimeout(look, 110); }, { passive: true });
+
+  // At home, a flutter now and then.
+  (function later() {
+    setTimeout(function () {
+      if (!raf && !quiet && !document.hidden) { beat(0.5 + Math.random() * 0.4); setTimeout(function () { if (!raf) beat(0); }, 350 + Math.random() * 400); }
+      later();
+    }, 4000 + Math.random() * 7000);
+  })();
+  return {
+    peck: peck,
+    call: function (q) { called = q; look(); },
+    free: function () { called = null; look(); },
+    on: function (el) { return at.el === el && !raf; },
+    // Still, at home; or back to where it was needed.
+    pause: function () {
+      if (!quiet) return look();
+      cancelAnimationFrame(raf);
+      raf = 0;
+      at = HOME;
+      put(place(HOME));
+      trip.style.setProperty("--away", 0);
+      light(HOME);
+      beat(0);
+    }
+  };
+})();
+
+// The film and its steps. It plays while it is in sight; the round button
+// holds it. Where the agent asks, it waits: for a click on the card's own
+// buttons, or for the bird. Still, with the browser's controls, for those
+// who ask for less motion.
+var Film = (function () {
+  var box = $("film"), v = $("demo"), dv = $("deny"), ans = $("answers"), tog = $("toggle");
+  var ASK = +box.dataset.ask, GO = +box.dataset.go, END = +box.dataset.end;
+  var list = $("chaps"), now = $("now"), items = [].slice.call(list.children), starts = items.map(function (li) { return +li.dataset.t; });
+  var cur = -1, held = false, seen = false, asking = false, answered = false, denied = false, raf = 0, wait = 0;
+
+  function paint() {
+    var t = v.currentTime;
+    items.forEach(function (li, i) {
+      var s = starts[i], e = i + 1 < starts.length ? starts[i + 1] : END;
+      li.style.setProperty("--p", asking && i === 2 ? 1 : Math.max(0, Math.min(1, (t - s) / (e - s))).toFixed(3));
+      if (t >= s - 0.02 && t < e - 0.02 && i !== cur) {
+        if (cur >= 0) { items[cur].classList.remove("on"); items[cur].firstChild.removeAttribute("aria-current"); }
+        cur = i;
+        li.classList.add("on");
+        li.firstChild.setAttribute("aria-current", "step");
+        now.textContent = li.querySelector("span").firstChild.textContent + (i === 2 && !still ? li.querySelector(".yours").textContent : "");
+      }
+    });
+    items[2].classList.toggle("asks", asking);
+  }
+  function play() { if (!held && seen && !asking && !denied) v.play().catch(function () {}); }
+  function ask() {
+    asking = true;
+    v.pause();
+    ans.hidden = false;
+    paint();
+    call();
+  }
+  // The bird goes to Allow and, if nobody has answered, answers. Only while
+  // the film is in sight and not held.
+  function call() {
+    if (!Bird || !asking || held || !seen) return;
+    var phone = small.matches;
+    Bird.call({
+      el: box, key: "ask", x: phone ? 17.5 : 59.7, y: 81.2, w: phone ? 92 : 150, f: phone ? -1 : 1, r: phone ? -40 : 0,
+      then: function () {
+        clearTimeout(wait);
+        wait = setTimeout(function () { if (asking && !held && seen && !ans.contains(document.activeElement)) Bird.peck(function () { answer("allow"); }); }, 3600);
+      }
+    });
+  }
+  function hush() { clearTimeout(wait); if (Bird) Bird.free(); }
+  function answer(a) {
+    if (!asking) return;
+    var had = ans.contains(document.activeElement);
+    asking = false;
+    ans.hidden = true;
+    clearTimeout(wait);
+    if (had) tog.focus({ preventScroll: true });
+    if (a === "deny") {
+      denied = true;
+      dv.currentTime = 0;
+      dv.play().then(function () { box.classList.add("denied"); }).catch(back);
+      setTimeout(hush, 500);
+      paint();
+      return;
+    }
+    answered = true;
+    v.currentTime = GO;
+    held = false;
+    play();
+    setTimeout(hush, 700);
+  }
+  // Denied, read, and the question again.
+  function back() { box.classList.remove("denied"); denied = false; if (v.currentTime >= ASK - 0.3) ask(); }
+  dv.addEventListener("ended", function () { setTimeout(function () { if (denied) back(); }, 4200); });
+  ans.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) answer(b.dataset.a); });
+
+  function seek(t) {
+    clearTimeout(wait);
+    if (asking) { asking = false; ans.hidden = true; if (Bird) Bird.free(); }
+    if (denied) { denied = false; box.classList.remove("denied"); dv.pause(); }
+    answered = t > ASK;
+    v.currentTime = t;
+    held = false;
+    paint();
+  }
+  items.forEach(function (li, i) {
+    var b = li.firstChild;
+    b.disabled = false;
+    b.addEventListener("click", function () {
+      if (still) { v.currentTime = starts[i] + 0.05; return; }
+      seen = true;
+      seek(i === 2 ? ASK - 0.05 : starts[i] + 0.04);
+      play();
+    });
+  });
+  v.addEventListener("seeked", paint);
+  v.addEventListener("timeupdate", paint);
+  if (still) { paint(); return null; }
+
+  v.controls = false;
+  function step() {
+    raf = 0;
+    if (v.paused) return;
+    if (!answered && v.currentTime >= ASK) return ask();
+    paint();
+    raf = requestAnimationFrame(step);
+  }
+  v.addEventListener("play", function () { if (!raf) raf = requestAnimationFrame(step); mark(); });
+  v.addEventListener("pause", mark);
+  v.addEventListener("ended", function () {
+    // Read, and from the start again.
+    setTimeout(function () { if (v.ended && !held) { answered = false; v.currentTime = 0; play(); } }, 1200);
+  });
+  tog.hidden = false;
+  tog.addEventListener("click", function () { hold(!held); });
+  function hold(on) {
+    held = on;
+    if (held) { v.pause(); dv.pause(); hush(); }
+    else if (denied) dv.play();
+    else if (asking) call();
+    else play();
+    mark();
+  }
+  function mark() {
+    tog.classList.toggle("paused", held);
+    tog.setAttribute("aria-label", held ? "Play the film" : "Pause the film");
+  }
+  new IntersectionObserver(function (es) {
+    seen = es[es.length - 1].isIntersecting;
+    if (seen) { if (asking) call(); else play(); }
+    else { v.pause(); hush(); }
+  }, { threshold: 0.3 }).observe(box);
+  paint();
+  return { hold: hold };
+})();
+
+// Everything that moves by itself, stopped and started again.
+(function () {
+  if (still) return;
+  var b = $("hush");
+  b.hidden = false;
+  b.addEventListener("click", function () {
+    quiet = !quiet;
+    document.documentElement.classList.toggle("is-paused", quiet);
+    b.title = quiet ? "Play the animation" : "Pause the animation";
+    b.setAttribute("aria-label", b.title);
+    Bird.pause();
+    Film.hold(quiet);
+  });
+})();
+
+// The two Macs: allowed on one, answered on both. Asked again once out of sight.
+(function () {
+  var box = $("pair"), here = $("here"), b = $("allow"), said = $("said"), asks = said.textContent;
+  function done(on) {
+    box.classList.toggle("done", on);
+    b.hidden = on;
+    said.textContent = on ? "Answered here, done there. Nothing left the Mac Studio." : asks;
+  }
+  b.hidden = false;
+  b.addEventListener("click", function () {
+    var had = document.activeElement === b;
+    if (Bird && Bird.on(here)) Bird.peck();
+    done(true);
+    if (had) said.focus({ preventScroll: true });
+  });
+  new IntersectionObserver(function (es) {
+    if (!es[es.length - 1].isIntersecting && box.classList.contains("done")) done(false);
+  }).observe(box);
+})();
+
+// The commands, to the clipboard.
+(function () {
+  var b = $("copy");
+  if (!b || !navigator.clipboard) return;
+  b.hidden = false;
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText(b.dataset.copy).then(function () {
+      b.textContent = "Copied";
+      setTimeout(function () { b.textContent = "Copy"; }, 1600);
+    });
+  });
+})();
+
+</script>
+</body>
+</html>

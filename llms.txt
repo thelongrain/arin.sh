@@ -1,0 +1,49 @@
+# Arin
+
+> Arin is a native editor for working with coding agents. Claude Code, Codex and any agent that speaks the Agent Client Protocol work beside your code: you follow each step, answer when they ask for permission and review what they changed. It will be free software (GPL-3.0-or-later), and it is coming soon.
+
+Arin is made by Long Rain (https://longrain.io/), an independent software lab. It has nothing to do with ARIN, the American Registry for Internet Numbers.
+
+### Who it is for
+
+People who use coding agents and want to see, approve and review what the agents do, in a light native app instead of a terminal on its own or an editor built on a browser.
+
+### What it does
+
+- Agents: Claude Code and Codex natively, and any other through the Agent Client Protocol: Gemini CLI, OpenCode, GitHub Copilot, goose, Cursor, Kiro and more. They are your own installations, with your own accounts. Arin never sees your credentials.
+- Follow and answer: each thing the agent does is a step on a timeline. Requests for permission are answered in the conversation: Allow, Always or Deny.
+- Review: after a turn, the files the agent changed, by an edit or by a command, each with its differences. Comments on lines go back to the agent in one message, and each file can be put back as it was.
+- Several at once: conversations side by side, each on a Git worktree and branch of its own if you want. One conversation can write to another.
+- Other machines: pair two of them and the conversations of one are in the list of the other, to read, answer, review or start new ones. The agents, the files and the accounts stay on the machine that runs them. Today it works between Macs. They talk directly over the local network or a VPN, encrypted, with no service in between. It is off until you turn it on.
+- Agent map: every agent that the agents start, who started it, what it is doing and what it reported, with those that wait for you in amber.
+- Move: a conversation can go from one agent to another halfway and go on from there.
+- Limits and cost: what each conversation used, and what is left of your plan.
+- Editor: tabs and groups, several carets, syntax colours, a Vim mode, language servers, and completions from GitHub Copilot or a model of your own.
+- Source control, terminal and tasks: with your own git, hooks and signature; your shell in tabs and splits; tasks from `.vscode/tasks.json`.
+
+### What it needs
+
+- Today, a Mac with Apple silicon, on macOS 14 or later. Linux and Windows are on the way: Arin does not run its agents there yet.
+- Arin is early, and used every day by the person who makes it. It cannot be downloaded yet, and its source is not public yet. Both will be at https://arin.sh/ when it comes out.
+
+### How light it is
+
+- 24 MB of memory with its own source open, against 749 MB for VS Code 1.151 (new profile, no extensions), a minute after opening, on the same Mac, on December 22, 2026.
+- It takes more with use: some 200 MB after a day of work with agents. The agents are programs of their own, with their own memory.
+- It is written in Rust on AppKit. There is no Electron and no browser inside.
+
+### What it is not
+
+- It does not come with a model or an agent of its own.
+- It has no plugins, on purpose.
+- It has no account and no telemetry.
+- Apps for iPhone and Android are on their way to the stores. They are not out yet.
+
+## Documentation
+
+- [Home page](https://arin.sh/): what it does and how to get it
+- [Legal and privacy](https://arin.sh/legal.html): what Arin connects to and when, who makes it, and its licence
+
+## Optional
+
+- [Long Rain](https://longrain.io/): the lab that makes Arin

@@ -1,0 +1,5 @@
+# Found a security problem in Arin or in this site? Please write to us.
+Contact: mailto:security@longrain.io
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, es
+Canonical: https://arin.sh/.well-known/security.txt

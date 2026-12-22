@@ -1,0 +1,79 @@
+@media (max-width:1000px){
+  .chaps{gap:18px}
+  .list,.get,.beside.r,.beside.l{grid-template-columns:minmax(0,1fr)}
+  .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .beside.l .shot{order:2}
+  .facts{gap:28px 32px}
+}
+@media (max-width:900px){
+  /* The steps: five short bars with their names, and the one playing told below. */
+  .js .chaps{gap:8px;padding:0 4px;margin-top:18px}
+  .js .chaps i{margin-bottom:10px}
+  .js .chaps b{font-size:14px;margin:0}
+  .js .chaps span{display:none}
+  .js .chaps button{padding:10px 0}
+  .js .now{display:block;margin:6px 4px 0;min-height:4.8em;font-size:15.5px;line-height:1.5;color:var(--soft)}
+  html:not(.js) .chaps{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:820px){
+  body{font-size:16px}
+  .wrap{width:min(1200px,100% - 40px)}
+  .wide{width:calc(100% - 20px)}
+  .hush{order:1;margin:0 -14px 0 0}
+  .js nav .more{order:2}
+  nav{position:relative;padding:14px 0;gap:14px;z-index:10}
+  /* The links behind a button; without the script, in a line under the name. */
+  .js nav .more{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;background:none;cursor:pointer;padding:0}
+  nav .more i,nav .more i::before,nav .more i::after{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,background .2s}
+  nav .more i{position:relative}
+  nav .more i::before,nav .more i::after{content:"";position:absolute;left:0}
+  nav .more i::before{top:-6px}
+  nav .more i::after{top:6px}
+  nav .more[aria-expanded=true] i{background:transparent}
+  nav .more[aria-expanded=true] i::before{transform:translateY(6px) rotate(45deg)}
+  nav .more[aria-expanded=true] i::after{transform:translateY(-6px) rotate(-45deg)}
+  html:not(.js) nav{flex-wrap:wrap}
+  .js nav ul{position:absolute;right:-4px;top:62px;flex-direction:column;align-items:stretch;gap:2px;min-width:210px;padding:10px;border:1px solid rgba(120,225,240,.2);border-radius:14px;background:#050a13;box-shadow:0 24px 60px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+  .js nav ul.open{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
+  .js nav ul a{display:block;padding:11px 14px;font-size:17px;color:var(--ink);border-radius:8px}
+  .js nav .gh{border:0}
+  .hero{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 0 44px}
+  .bird-slot{justify-self:start;width:min(64vw,300px);margin-left:-3%}
+  /* Its wings not so high, here where the name is right above them. */
+  .wb{--a:18deg;--m:0deg}
+  .f1{--a:20deg;--m:-2deg}
+  .spark{scale:.7}
+  .shot{border-radius:10px}
+  .head{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:minmax(0,1fr);gap:24px}
+  .fleet .notes{grid-template-columns:minmax(0,1fr);gap:24px;padding:0 10px}
+  .fleet .notes div{padding:0}
+  .row{margin-bottom:24px}
+}
+/* A phone gets the agents' side bar alone, at a size it can be read. */
+@media (max-width:640px){
+  .film{aspect-ratio:820/1524;max-width:440px;margin-inline:auto}
+  .toggle{right:8px;bottom:auto;top:8px}
+  .answers button{top:81.05%;height:3.2%;width:15.7%}
+  .answers button::after{inset:-13px 0}
+  .answers .b1{--x:3.6%}.answers .b2{--x:20.5%}.answers .b3{--x:37.6%}
+  .list div{grid-template-columns:minmax(0,1fr)}
+  .pair{display:block;max-width:440px}
+  .pair .there{display:none}
+  .pair .here{margin-top:0}
+  .pair .said{margin:16px 10px 0}
+  .allow{left:3.4%;top:78%;width:13.3%;height:4.4%}
+  .four{grid-template-columns:minmax(0,1fr);gap:22px}
+  pre{font-size:12.5px;padding:18px 16px}
+  .copy{position:static;margin-top:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .js .chaps .yours{display:none}
+}
+@media (forced-colors:active){
+  .answers button,.allow{border:2px solid ButtonText}
+  .fill,.chaps i,.chaps i::after,.btn,nav .more i,nav .more i::before,nav .more i::after{forced-color-adjust:none}
+  .toggle{background:Canvas}
+}

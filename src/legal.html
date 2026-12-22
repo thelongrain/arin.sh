@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+%%CSP%%
+<title>Legal and privacy, Arin</title>
+<meta name="description" content="Who makes Arin, what the app does with your data and what happens when you visit arin.sh.">
+<meta name="theme-color" content="#02050c">
+<link rel="canonical" href="https://arin.sh/legal.html">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>document.documentElement.className="js"</script>
+<style>
+%%CSS%%
+</style>
+</head>
+<body class="legal">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="/" aria-label="Arin, front page">
+      <svg viewBox="0 0 450.7 200" aria-hidden="true"><path d="%%WORD%%"/></svg>
+    </a>
+    <button type="button" class="more" id="more" aria-expanded="false" aria-controls="links" aria-label="Menu"><i></i></button>
+    <ul id="links">
+      <li><a href="/#agents">Agents</a></li>
+      <li><a href="/#machines">Other machines</a></li>
+      <li><a href="/#review">Review</a></li>
+      <li><a href="/#features">Editor</a></li>
+      <li><a href="/#get">Get Arin</a></li>
+      <li><a class="gh" href="https://github.com/thelongrain<!--if open-->/arin<!--end open-->">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="wrap doc">
+  <div class="intro">
+    <h1>Legal and privacy</h1>
+    <p class="lede">Who makes Arin, what the app does with your data, and what happens when you visit this site or write to us.</p>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <ul>
+      <li><a href="#app">The app</a></li>
+      <li><a href="#site">This site</a></li>
+      <li><a href="#company">Who we are</a></li>
+      <li><a href="#rights">Your rights</a></li>
+      <li><a href="#licence">Licence</a></li>
+      <li><a href="#names">Names</a></li>
+    </ul>
+  </nav>
+
+  <div class="text">
+  <section aria-labelledby="app">
+    <h2 id="app">The app</h2>
+    <p>Arin has no account, no telemetry and no advertising. Your code, your conversations and your settings are files on your computer, and Arin sends none of them to us. We cannot see that you use it.</p>
+
+    <h3>Your agents</h3>
+    <p>Claude Code, Codex and the other agents are programs made by other companies. When you use one, it sends its maker, or the model you chose, what you write and the parts of your project it needs. That happens under your own account and their terms and privacy policy. Read them before you work on something you cannot share.</p>
+    <p>You sign in to the agent itself, and Arin does not see that sign-in.</p>
+
+    <h3>What Arin connects to</h3>
+    <p>Arin goes to the internet for the things below. Each of these services receives your IP address and what was asked of it, as any website does.</p>
+    <dl class="to">
+      <div><dt>Installing and updating agents</dt><dd>Anthropic and GitHub, to install Claude Code or Codex when you ask. If you already had them from their own installers, Arin also checks for a new version when it starts and before an agent does, unless you turned their updates off.</dd></div>
+      <div><dt>Adding another agent</dt><dd>The public registry of the Agent Client Protocol, for the list, and the address each maker gives there.</dd></div>
+      <div><dt>Language servers</dt><dd>GitHub, npm and Node.js, when you ask Arin to install one.</dd></div>
+      <div><dt>Completions</dt><dd>GitHub Copilot, once you turn it on and sign in, or the address of a model of your own. The text around the caret goes with each request.</dd></div>
+      <div><dt>Models by API</dt><dd>OpenRouter or the address you set, for the list of models and their prices, only in profiles that use one.</dd></div>
+      <div><dt>Your repositories</dt><dd>Wherever your Git remotes are, with your own Git and your own credentials.</dd></div>
+      <div><dt>Pictures in Markdown</dt><dd>The site a picture is on, when you preview a document that shows it.</dd></div>
+    </dl>
+
+    <h3>Your other machines</h3>
+    <p>This is off until you turn it on. Two machines that you have paired talk directly, over your network or your VPN, through an encrypted channel. Nothing goes through us. The one you look from keeps no copy of the other one’s conversations. It keeps its name, its addresses and its key.</p>
+
+    <h3 id="phone">Arin on your phone</h3>
+    <p>The apps for iPhone and Android are not out yet. They talk to Arin on your own computers, over your network or your VPN. This page will say what they do with your data before they come out.</p>
+
+    <h3>Agents make mistakes</h3>
+    <p>An agent can write, change and delete files, and run commands, with the permission you give it. Arin shows you what it asks for and what it did, but the decision is yours. Review its work, and keep yours in Git.</p>
+  </section>
+
+  <section aria-labelledby="site">
+    <h2 id="site">This site</h2>
+    <p>arin.sh has no cookies, no analytics and no trackers, and it stores nothing on your device to recognise you.</p>
+    <p>GitHub hosts it and Cloudflare delivers and protects it. To do that they receive your IP address and the technical details of each request, such as your browser, the page and the time, and they keep records for security. Some browsers also tell Cloudflare when a connection to the site fails. GitHub does not show us its records. Cloudflare shows us traffic totals and, for the requests it stops as possible attacks, where they came from.</p>
+<!--if open-->
+    <p>Arin’s code%%DOWNLOADS_TOO%% and its issues are on GitHub, which has its own privacy policy. What you write in an issue is public.</p>
+<!--end open-->
+    <h3>When you write to us</h3>
+    <p>We use your address and what you tell us to answer you, and for nothing else. Our email is run by Google. We delete messages when they are no longer needed for what you wrote about, unless a law makes us keep them.</p>
+  </section>
+
+  <section aria-labelledby="company">
+    <h2 id="company">Who we are</h2>
+    <dl class="who">
+      <dt>Company</dt><dd>Long Rain LLC, a limited liability company</dd>
+      <dt>Registered in</dt><dd>The State of New Mexico, United States, with number 0008146043, since November 24, 2026</dd>
+      <dt>Address</dt><dd>4204 Briarberry Lane, Tampa, Florida 33624, United States</dd>
+      <dt>Tax number (EIN)</dt><dd>Applied for. It will be here when we have it.</dd>
+      <dt>Email</dt><dd><!--email_off--><a href="mailto:hello@longrain.io">hello@longrain.io</a><!--/email_off--></dd>
+      <dt>Security reports</dt><dd><!--email_off--><a href="mailto:security@longrain.io">security@longrain.io</a><!--/email_off--></dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="rights">
+    <h2 id="rights">Your rights</h2>
+    <p>Long Rain LLC is responsible for the data described under “This site” (the “controller”, in the words of the law). We rely on our legitimate interest in keeping the site online and safe, and in answering those who write to us. We do not sell your data, and we make no profiles or automated decisions with it.</p>
+    <p>You can ask us for a copy of your data, to correct it, to delete it, to limit how we use it or to move it elsewhere, and you can object to our using it. Write to <!--email_off--><a href="mailto:hello@longrain.io">hello@longrain.io</a><!--/email_off-->. You can also complain to the data protection authority of your country. For the European Union, they are <a href="https://www.edpb.europa.eu/about-edpb/our-members_en">all on this list</a>.</p>
+    <p>GitHub, Cloudflare and Google may handle data in the United States and other countries, and take part in the <span class="nw">EU–US</span> Data Privacy Framework. The rest is in their own policies: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> and <a href="https://policies.google.com/privacy">Google</a>.</p>
+  </section>
+
+  <section aria-labelledby="licence">
+    <h2 id="licence">Licence</h2>
+<!--if open-->
+    <p>Arin for your computer is free software: you can use it, study it, share it and change it under the <a href="https://github.com/thelongrain/arin/blob/main/LICENSE">GNU General Public License, version 3 or later</a>. It comes with no warranty, to the extent the law allows, as sections 15 and 16 of that licence say. The parts written by others keep their own licences, <a href="https://github.com/thelongrain/arin/blob/main/THIRD_PARTY_NOTICES.md">all listed</a> with the code.</p>
+<!--else open-->
+    <p>Arin is still being made. When it comes out, Arin for your computer will be free software, under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>. The parts written by others keep their own licences. What this site says about Arin may change before then.</p>
+<!--end open-->
+    <p>The text, the film and the pictures of this site are © 2026 Long Rain LLC, the New Mexico company named above.</p>
+  </section>
+
+  <section aria-labelledby="names">
+    <h2 id="names">Names</h2>
+    <p>Apple, Mac, macOS, iPhone and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries and regions. Android is a trademark of Google LLC. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. Windows is a trademark of the Microsoft group of companies. Claude Code, Codex, GitHub Copilot, Gemini, Visual Studio Code and the other product names belong to their owners, who have no part in Arin and do not endorse it.</p>
+    <p>Arin the editor has nothing to do with ARIN, the American Registry for Internet Numbers.</p>
+  </section>
+
+  <p class="when">Last changed on December 23, 2026.</p>
+  </div>
+</main>
+
+%%FOOTER%%
+
+<script>
+%%MENU_JS%%
+</script>
+</body>
+</html>

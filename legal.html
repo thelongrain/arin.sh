@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'sha256-5tH9C8KOrP39m0Q5UwIgVGsOhIbqlaJeW29s7HfN2Kw='; script-src 'sha256-cvlem2Rlcb+inScVb7910PMAU98gRDEfAIUVUKXOWd4=' 'sha256-sIToTdoeRdvRrVrstJWMdyEvCBTrz5hYEtPFvs3sHTA='; base-uri 'none'; form-action 'none'">
+<title>Legal and privacy, Arin</title>
+<meta name="description" content="Who makes Arin, what the app does with your data and what happens when you visit arin.sh.">
+<meta name="theme-color" content="#02050c">
+<link rel="canonical" href="https://arin.sh/legal.html">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>document.documentElement.className="js"</script>
+<style>
+/* The page is dark and the bird is its only light: the cyan is the bird's,
+   the main action's and Arin's own bar; nothing else glows. Where the bird
+   goes, the edge of what it points at is lit from there. */
+:root{
+  --bg:#02050c; --panel:#070d17; --slab:#18222e;
+  --ink:#e8f7f9; --soft:#b7cbd4; --mute:#8ba1ae; --line:rgba(120,225,240,.13);
+  --c1:#0beafa; --c2:#54f5e8; --on-c:#012027; --ask:#f3b558;
+  --glow:25,211,230;
+  --bx:32vw; --by:36vh;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@property --r{syntax:"<length>";inherits:false;initial-value:0px}
+@property --lit{syntax:"<number>";inherits:true;initial-value:0}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+p,dl,ol,ul,figure{margin:0;padding:0}
+:focus-visible{outline:2px solid var(--c2);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1200px,100% - 48px);margin-inline:auto}
+.wide{width:min(1320px,100% - 32px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:.94em}
+.link{color:var(--soft);text-decoration:underline;text-decoration-color:rgba(183,203,212,.4);text-decoration-thickness:1px;text-underline-offset:.24em}
+.link:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.nw{white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:20;background:var(--c2);color:var(--on-c);padding:10px 16px;border-radius:8px;font-weight:600}
+.skip:focus{top:12px}
+
+/* --- nav --- */
+nav{display:flex;align-items:center;gap:30px;padding:24px 0;font-size:15px;color:var(--mute)}
+nav .brand{margin-right:auto;display:block;line-height:0;padding:10px 0}
+nav .brand svg{display:block;height:22px;width:auto;fill:var(--ink)}
+nav ul{display:flex;align-items:center;gap:30px;list-style:none}
+nav a:hover{color:var(--ink)}
+nav .gh{display:block;color:var(--ink);border:1px solid var(--line);padding:6px 15px;border-radius:999px}
+nav .gh:hover{border-color:rgba(120,225,240,.4)}
+nav .more{display:none}
+.hush{width:44px;height:44px;margin:-10px -15px -10px -14px;padding:15px;border:0;background:none;color:var(--mute);line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hush[hidden]{display:none}
+.hush:hover{color:var(--ink)}
+.hush svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hush .off,.is-paused .hush .on{display:none}
+.is-paused .hush .off{display:inline}
+.js.is-paused .bob{animation-play-state:paused}
+
+/* --- hero: the bird, one line, and the app right under them --- */
+.hero{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,60px);padding:8px 0 clamp(40px,5vw,64px)}
+/* (Never what the browser holds the scroll by: Safari would follow it as it flies.) */
+.bird-slot{position:relative;z-index:6;justify-self:end;width:min(100%,430px);aspect-ratio:760/640;pointer-events:none;overflow-anchor:none}
+.trip{position:absolute;inset:0;transform-origin:96.35% 47.03%}
+.halo{position:absolute;inset:-26%;background:radial-gradient(closest-side,rgba(var(--glow),.15),rgba(var(--glow),0));pointer-events:none}
+/* Away from its place it flies over the app: some dark goes with it, so that it reads. */
+.trip::before{content:"";position:absolute;inset:-14%;background:radial-gradient(closest-side,rgba(2,5,12,.86),rgba(2,5,12,.62) 55%,rgba(2,5,12,0));opacity:var(--away,0);transition:opacity .3s}
+.bird{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(var(--glow),.55)) drop-shadow(0 0 22px rgba(var(--glow),.22))}
+h1{font-size:clamp(36px,5.4vw,68px);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:700;text-wrap:balance}
+.lede{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--soft);max-width:33em;margin:0 0 30px;text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.btn{display:inline-flex;align-items:center;padding:13px 24px;border-radius:10px;font-weight:600;font-size:16px;background:linear-gradient(90deg,var(--c1),var(--c2));color:var(--on-c);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.req{margin:20px 0 0;font-size:14px;color:var(--mute)}
+
+/* --- a picture of the app, its edge lit from where the bird is --- */
+.shot{position:relative;--lx:16%;--ly:0%;border-radius:14px;transition:--lit .7s ease}
+.shot::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:radial-gradient(420px 320px at var(--lx) var(--ly),rgba(84,245,232,calc(.95*var(--lit))),rgba(84,245,232,calc(.12*var(--lit))) 70%,transparent),linear-gradient(rgba(120,225,240,.15),rgba(120,225,240,.15));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.shot.lit{--lit:1}
+.shot img,.shot video{display:block;width:100%;height:auto;border-radius:inherit;background:#0a0a0b}
+.shot picture{display:block;border-radius:inherit}
+.shot>picture>img,.film>video:first-child{box-shadow:0 30px 90px rgba(0,0,0,.6)}
+
+/* --- the film: a turn, which stops where the agent asks --- */
+.film{aspect-ratio:2040/1276}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film .deny{opacity:0;visibility:hidden}
+.film.denied .deny{opacity:1;visibility:visible}
+.toggle{position:absolute;z-index:3;right:1%;bottom:4.2%;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(7,13,23,.78);cursor:pointer;padding:0;opacity:.8;transition:opacity .15s}
+.toggle:hover,.toggle:focus-visible{opacity:1}
+.toggle svg{width:14px;height:14px;fill:var(--ink)}
+.toggle .pl,.toggle.paused .pa{display:none}
+.toggle.paused .pl{display:block}
+/* The card's own buttons, made real over the film. */
+.answers{position:absolute;inset:0;z-index:2;pointer-events:none}
+.answers[hidden]{display:none}
+.answers button{position:absolute;left:var(--x);top:79.75%;width:4.75%;height:2.95%;padding:0;border:0;background:none;border-radius:6px;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 1.5px rgba(243,181,88,.9),0 0 22px rgba(243,181,88,.35);animation:asks 1.7s ease-in-out infinite}
+.answers button::after{content:"";position:absolute;inset:-12px -4px}
+.answers button:hover,.answers button:focus-visible{background:rgba(243,181,88,.22);animation:none}
+.answers .b1{--x:60%}.answers .b2{--x:65.12%}.answers .b3{--x:70.27%}
+@keyframes asks{50%{box-shadow:0 0 0 1.5px rgba(243,181,88,.45),0 0 10px rgba(243,181,88,.12)}}
+
+.chaps{list-style:none;margin:26px 0 0;padding:0 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px}
+.chaps button{display:block;width:100%;padding:0 0 4px;border:0;background:none;text-align:left;cursor:pointer}
+.chaps button:disabled{cursor:default}
+.chaps i{display:block;height:2px;border-radius:2px;background:rgba(120,225,240,.16);overflow:hidden;margin-bottom:16px}
+.chaps i::after{content:"";display:block;height:100%;background:var(--c2);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.chaps b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px;color:var(--ink)}
+.chaps span{display:block;font-size:15px;line-height:1.5;color:var(--mute)}
+.js .chaps b{color:var(--mute);transition:color .2s}
+.js .chaps .on b,.js .chaps button:hover b{color:var(--ink)}
+.js .chaps .on span{color:var(--soft)}
+.chaps .on.asks i::after{background:var(--ask)}
+.chaps .yours{display:none}
+.js .chaps .yours{display:inline}
+.chaps .on.asks .yours{color:var(--ask)}
+.now{display:none}
+.made{margin:22px 8px 0;font-size:14px;color:var(--mute)}
+
+/* --- sections --- */
+section{padding:clamp(96px,12vw,170px) 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:clamp(36px,4.4vw,60px)}
+h2{font-size:clamp(34px,4.8vw,60px);line-height:1.03;letter-spacing:-.035em;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--soft);font-size:18px;max-width:34em;text-wrap:pretty}
+.sub+.sub{margin-top:1em}
+.src{margin:22px 0 0;font-size:14.5px;color:var(--mute);max-width:62em;text-wrap:pretty}
+.notes h3+p,.facts p{color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+
+/* Any agent: their names, said in one breath. */
+.names{margin:clamp(30px,3.6vw,48px) 0 0;font-size:clamp(25px,3.35vw,43px);line-height:1.24;letter-spacing:-.025em;font-weight:500;color:var(--mute);max-width:26em;text-wrap:pretty}
+.names b{font-weight:500;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 56px;margin-top:clamp(40px,5vw,68px)}
+
+/* Several at once: what is said under each pane is about that pane. */
+.fleet .notes{display:grid;grid-template-columns:28.6fr 28.7fr 28.7fr 14fr;margin-top:26px}
+.fleet .notes div{padding:0 28px 0 1.3%}
+
+/* Two Macs, one conversation: the one at hand in front of the one that works. */
+.pair{display:grid;grid-template-columns:repeat(24,minmax(0,1fr))}
+.pair .there{grid-area:1/8/2/25;align-self:start}
+.pair .there img:first-child{opacity:.62;transition:opacity .5s}
+.pair .here{grid-area:1/1/2/13;margin-top:clamp(70px,11vw,150px);z-index:2}
+.pair .here::before{content:"";position:absolute;inset:-34px;border-radius:44px;background:radial-gradient(closest-side,rgba(2,5,12,.95) 82%,rgba(2,5,12,0));z-index:-1}
+.pair .after{position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.pair .there .after{transition:opacity .5s .3s}
+.pair.done .after{opacity:1}
+.pair.done .there img:first-child{opacity:1}
+.pair .there{--lx:84%;--ly:30%}
+.pair.done .there{--lit:1}
+.pair .said{position:relative;z-index:3;grid-area:2/13/3/25;margin:-54px 0 0 28px;min-height:3em;color:var(--soft);font-size:17px;outline-offset:6px}
+.allow{position:absolute;z-index:2;left:2.2%;top:78.3%;width:8.9%;height:4.2%;padding:0;border:0;background:none;border-radius:7px;cursor:pointer;box-shadow:0 0 0 1.5px rgba(243,181,88,.9),0 0 22px rgba(243,181,88,.35);animation:asks 1.7s ease-in-out infinite}
+.allow[hidden]{display:none}
+.allow::after{content:"";position:absolute;inset:-12px -4px}
+.allow:hover,.allow:focus-visible{background:rgba(243,181,88,.22);animation:none}
+.is-paused .allow,.is-paused .answers button{animation:none}
+.four{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px;margin-top:clamp(40px,4.6vw,64px)}
+.four p{color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+.next{margin-top:clamp(36px,4vw,56px);padding-top:26px;border-top:1px solid var(--line);font-size:clamp(20px,2.1vw,27px);line-height:1.38;letter-spacing:-.015em;color:var(--mute);max-width:none;text-wrap:pretty}
+.next b{font-weight:500;color:var(--ink)}
+
+/* The map and the review: words beside a picture. */
+.beside{display:grid;align-items:center;gap:36px clamp(40px,5.4vw,84px)}
+.beside.r{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr)}
+.beside.l{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.beside h2{font-size:clamp(32px,3.9vw,50px);margin-bottom:22px}
+.beside .sub{font-size:17.5px}
+
+/* Features: what else is in it, as a list. */
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 72px}
+.list div{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:4px 20px;padding:19px 0;border-top:1px solid var(--line)}
+.list dt{font-weight:600;letter-spacing:-.01em}
+.list dd{margin:0;color:var(--mute);font-size:15.5px;line-height:1.5}
+
+/* Footprint: the two bars, to scale. */
+.scale{--h:clamp(60px,10.5vw,132px)}
+.scale .who{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.scale .who b{color:var(--ink);font-weight:600}
+.row{position:relative;height:var(--h);display:flex;align-items:center;margin-bottom:30px}
+.fig{font-size:calc(var(--h)*.8);font-weight:700;letter-spacing:-.045em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.arin .fill{flex:none;width:3.2%;min-width:6px;height:100%;border-radius:5px;background:linear-gradient(180deg,var(--c2),var(--c1))}
+.row.arin .fig{margin-left:.22em}
+.row.other .fill{position:absolute;inset:0;border-radius:5px;background:var(--slab)}
+.row.other .fig{position:relative;margin-left:auto;padding-right:.2em;color:var(--soft)}
+@supports (animation-timeline:view()){
+  /* The other bar starts as short as Arin's and keeps going as you scroll. */
+  .row.other .fill{animation:grow linear both;animation-timeline:view();animation-range:entry 20% cover 42%}
+  .row.other .fig{animation:show linear both;animation-timeline:view();animation-range:cover 38% cover 45%}
+  @keyframes grow{from{clip-path:inset(0 96.8% 0 0 round 5px)}to{clip-path:inset(0 0 0 0 round 5px)}}
+  @keyframes show{from{opacity:0}}
+}
+
+/* Get it. */
+.get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 64px;align-items:start}
+.get .sub{margin-top:22px}
+.term{position:relative}
+pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px;font:14.5px/1.8 var(--mono);color:#cfe6ec;overflow-x:auto}
+pre .c{color:var(--mute)}
+pre .p{color:var(--mute);user-select:none;-webkit-user-select:none}
+.copy{position:absolute;top:10px;right:10px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:13px;color:var(--soft);cursor:pointer}
+.copy:hover{color:var(--ink);border-color:rgba(120,225,240,.4)}
+.get .req{margin-top:18px;line-height:1.65}
+.dl{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;color:var(--mute);font-size:15px}
+.get .sum{margin-top:6px;overflow-wrap:anywhere}
+.soon{margin:0;display:grid;gap:24px}
+.soon dt{font-weight:600}
+.soon dd{margin:4px 0 0;color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+.terms{grid-column:1/-1;margin:0;padding-top:8px}
+
+footer{margin-top:clamp(72px,9vw,120px);border-top:1px solid var(--line);padding:30px 0 46px;color:var(--mute);font-size:14.5px}
+footer .line{display:flex;gap:10px 26px;flex-wrap:wrap;align-items:center}
+footer .sp{margin-right:auto}
+footer a:hover{color:var(--ink)}
+footer .fine{margin-top:16px;font-size:13.5px;max-width:62em}
+/* The flash, once more, when the beak answers. */
+.spark.again::before,.spark.again::after,.spark.again b{animation-delay:0s}
+.spark.again{scale:2.2}
+@media (max-width:1000px){
+  .chaps{gap:18px}
+  .list,.get,.beside.r,.beside.l{grid-template-columns:minmax(0,1fr)}
+  .four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .beside.l .shot{order:2}
+  .facts{gap:28px 32px}
+}
+@media (max-width:900px){
+  /* The steps: five short bars with their names, and the one playing told below. */
+  .js .chaps{gap:8px;padding:0 4px;margin-top:18px}
+  .js .chaps i{margin-bottom:10px}
+  .js .chaps b{font-size:14px;margin:0}
+  .js .chaps span{display:none}
+  .js .chaps button{padding:10px 0}
+  .js .now{display:block;margin:6px 4px 0;min-height:4.8em;font-size:15.5px;line-height:1.5;color:var(--soft)}
+  html:not(.js) .chaps{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:820px){
+  body{font-size:16px}
+  .wrap{width:min(1200px,100% - 40px)}
+  .wide{width:calc(100% - 20px)}
+  .hush{order:1;margin:0 -14px 0 0}
+  .js nav .more{order:2}
+  nav{position:relative;padding:14px 0;gap:14px;z-index:10}
+  /* The links behind a button; without the script, in a line under the name. */
+  .js nav .more{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;background:none;cursor:pointer;padding:0}
+  nav .more i,nav .more i::before,nav .more i::after{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,background .2s}
+  nav .more i{position:relative}
+  nav .more i::before,nav .more i::after{content:"";position:absolute;left:0}
+  nav .more i::before{top:-6px}
+  nav .more i::after{top:6px}
+  nav .more[aria-expanded=true] i{background:transparent}
+  nav .more[aria-expanded=true] i::before{transform:translateY(6px) rotate(45deg)}
+  nav .more[aria-expanded=true] i::after{transform:translateY(-6px) rotate(-45deg)}
+  html:not(.js) nav{flex-wrap:wrap}
+  .js nav ul{position:absolute;right:-4px;top:62px;flex-direction:column;align-items:stretch;gap:2px;min-width:210px;padding:10px;border:1px solid rgba(120,225,240,.2);border-radius:14px;background:#050a13;box-shadow:0 24px 60px rgba(0,0,0,.7);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+  .js nav ul.open{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
+  .js nav ul a{display:block;padding:11px 14px;font-size:17px;color:var(--ink);border-radius:8px}
+  .js nav .gh{border:0}
+  .hero{grid-template-columns:minmax(0,1fr);gap:10px;padding:0 0 44px}
+  .bird-slot{justify-self:start;width:min(64vw,300px);margin-left:-3%}
+  /* Its wings not so high, here where the name is right above them. */
+  .wb{--a:18deg;--m:0deg}
+  .f1{--a:20deg;--m:-2deg}
+  .spark{scale:.7}
+  .shot{border-radius:10px}
+  .head{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:minmax(0,1fr);gap:24px}
+  .fleet .notes{grid-template-columns:minmax(0,1fr);gap:24px;padding:0 10px}
+  .fleet .notes div{padding:0}
+  .row{margin-bottom:24px}
+}
+/* A phone gets the agents' side bar alone, at a size it can be read. */
+@media (max-width:640px){
+  .film{aspect-ratio:820/1524;max-width:440px;margin-inline:auto}
+  .toggle{right:8px;bottom:auto;top:8px}
+  .answers button{top:81.05%;height:3.2%;width:15.7%}
+  .answers button::after{inset:-13px 0}
+  .answers .b1{--x:3.6%}.answers .b2{--x:20.5%}.answers .b3{--x:37.6%}
+  .list div{grid-template-columns:minmax(0,1fr)}
+  .pair{display:block;max-width:440px}
+  .pair .there{display:none}
+  .pair .here{margin-top:0}
+  .pair .said{margin:16px 10px 0}
+  .allow{left:3.4%;top:78%;width:13.3%;height:4.4%}
+  .four{grid-template-columns:minmax(0,1fr);gap:22px}
+  pre{font-size:12.5px;padding:18px 16px}
+  .copy{position:static;margin-top:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .js .chaps .yours{display:none}
+}
+@media (forced-colors:active){
+  .answers button,.allow{border:2px solid ButtonText}
+  .fill,.chaps i,.chaps i::after,.btn,nav .more i,nav .more i::before,nav .more i::after{forced-color-adjust:none}
+  .toggle{background:Canvas}
+}
+/* The legal page: the words, and beside them where they are. */
+.legal .doc{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:0 clamp(32px,6vw,96px);padding-top:clamp(40px,7vw,96px)}
+.legal .intro{grid-column:2}
+.legal h1{font-size:clamp(36px,5vw,62px);margin-bottom:20px}
+.legal .lede{margin:0}
+.legal .toc{grid-column:1;display:block;padding:0;position:sticky;top:32px;align-self:start;margin-top:clamp(56px,7vw,92px)}
+.legal .toc ul{position:static;display:block;opacity:1;visibility:visible;transform:none;min-width:0;padding:0;border:0;background:none;box-shadow:none}
+.legal .toc a{display:block;padding:5px 0;font-size:15px;color:var(--mute)}
+.legal .toc a:hover{color:var(--ink)}
+.legal .text{grid-column:2;max-width:44em}
+.legal section{padding:clamp(56px,7vw,92px) 0 0}
+.legal h2{font-size:clamp(28px,3vw,38px);letter-spacing:-.025em;margin-bottom:18px}
+.legal h3{font-size:19px;margin:36px 0 8px}
+.legal .text p{margin-top:12px;color:var(--soft);text-wrap:pretty}
+.legal .text a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(183,203,212,.5);text-decoration-thickness:1px;text-underline-offset:.24em}
+.legal .text a:hover{text-decoration-color:var(--ink)}
+.legal .to{margin-top:18px}
+.legal .to div{display:grid;grid-template-columns:12.5em minmax(0,1fr);gap:4px 24px;padding:14px 0;border-top:1px solid var(--line)}
+.legal dt{font-weight:600;letter-spacing:-.01em}
+.legal dd{margin:0;color:var(--soft)}
+.legal .who{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:10px 24px}
+.legal .who dt{font-weight:400;color:var(--mute)}
+.legal .who dd{color:var(--ink)}
+.legal .text .when{margin-top:64px;color:var(--mute);font-size:15px}
+@media (max-width:900px){
+  .legal .doc{grid-template-columns:minmax(0,1fr)}
+  .legal .intro,.legal .text,.legal .toc{grid-column:1}
+  .legal .toc{position:static;margin-top:28px}
+  .legal .toc ul{display:flex;flex-wrap:wrap;gap:0 22px}
+  .legal .toc a{padding:9px 0;font-size:16px;background:none}
+}
+@media (max-width:560px){
+  .legal .to div,.legal .who{grid-template-columns:minmax(0,1fr)}
+  .legal .who{gap:0}
+  .legal .who dd{margin-bottom:14px}
+}
+
+</style>
+</head>
+<body class="legal">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="/" aria-label="Arin, front page">
+      <svg viewBox="0 0 450.7 200" aria-hidden="true"><path d="M31.97 190.7Q17.18 181.41 8.59 165.49Q0 149.58 0 129.86Q0 109.86 8.59 93.94Q17.18 78.03 31.97 68.59Q46.76 59.15 65.07 59.15Q80.56 59.15 92.54 65.77Q100.64 70.25 106.48 76.99V61.97H137.46V197.18H106.48V182.4Q100.73 188.98 92.68 193.38Q80.56 200 65.07 200Q46.76 200 31.97 190.7ZM419.72 119.15Q419.72 105.63 411.13 96.9Q402.54 88.17 389.08 88.17Q379.93 88.17 372.92 92.11Q365.92 96.06 361.97 103.1Q358.03 110.14 358.03 119.15V197.18H327.04V61.97H358.03V77.19Q363.61 70.55 371.38 66.06Q383.32 59.15 398.42 59.15Q413.52 59.15 425.35 66.9Q437.18 74.65 443.94 86.9Q450.7 99.15 450.7 112.39V197.18H419.72V119.15ZM194.37 121.97V197.18H163.38V61.97H194.37V76.08Q194.71 75.57 195.07 75.07Q206.48 59.15 229.58 59.15Q239.72 59.15 247.89 62.82Q256.06 66.48 263.1 74.65L242.82 95.49Q239.15 91.55 234.65 89.86Q230.14 88.17 224.23 88.17Q211.27 88.17 202.82 96.34Q194.37 104.51 194.37 121.97ZM97.89 159.15Q108.45 147.61 108.45 129.58Q108.45 117.46 103.66 108.17Q98.87 98.87 90.28 93.66Q81.69 88.45 70.14 88.45Q58.87 88.45 50.28 93.66Q41.69 98.87 36.76 108.17Q31.83 117.46 31.83 129.58Q31.83 141.69 36.76 150.99Q41.69 160.28 50.28 165.49Q58.87 170.7 70.14 170.7Q87.32 170.7 97.89 159.15ZM269.86 61.97H300.85V197.18H269.86V61.97ZM272.25 31.83Q267.04 26.48 267.04 18.59Q267.04 10.7 272.25 5.35Q277.46 0 285.35 0Q293.52 0 298.59 5.35Q303.66 10.7 303.66 18.59Q303.66 26.48 298.59 31.83Q293.52 37.18 285.35 37.18Q277.46 37.18 272.25 31.83Z"/></svg>
+    </a>
+    <button type="button" class="more" id="more" aria-expanded="false" aria-controls="links" aria-label="Menu"><i></i></button>
+    <ul id="links">
+      <li><a href="/#agents">Agents</a></li>
+      <li><a href="/#machines">Other machines</a></li>
+      <li><a href="/#review">Review</a></li>
+      <li><a href="/#features">Editor</a></li>
+      <li><a href="/#get">Get Arin</a></li>
+      <li><a class="gh" href="https://github.com/thelongrain">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="wrap doc">
+  <div class="intro">
+    <h1>Legal and privacy</h1>
+    <p class="lede">Who makes Arin, what the app does with your data, and what happens when you visit this site or write to us.</p>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <ul>
+      <li><a href="#app">The app</a></li>
+      <li><a href="#site">This site</a></li>
+      <li><a href="#company">Who we are</a></li>
+      <li><a href="#rights">Your rights</a></li>
+      <li><a href="#licence">Licence</a></li>
+      <li><a href="#names">Names</a></li>
+    </ul>
+  </nav>
+
+  <div class="text">
+  <section aria-labelledby="app">
+    <h2 id="app">The app</h2>
+    <p>Arin has no account, no telemetry and no advertising. Your code, your conversations and your settings are files on your computer, and Arin sends none of them to us. We cannot see that you use it.</p>
+
+    <h3>Your agents</h3>
+    <p>Claude Code, Codex and the other agents are programs made by other companies. When you use one, it sends its maker, or the model you chose, what you write and the parts of your project it needs. That happens under your own account and their terms and privacy policy. Read them before you work on something you cannot share.</p>
+    <p>You sign in to the agent itself, and Arin does not see that sign-in.</p>
+
+    <h3>What Arin connects to</h3>
+    <p>Arin goes to the internet for the things below. Each of these services receives your IP address and what was asked of it, as any website does.</p>
+    <dl class="to">
+      <div><dt>Installing and updating agents</dt><dd>Anthropic and GitHub, to install Claude Code or Codex when you ask. If you already had them from their own installers, Arin also checks for a new version when it starts and before an agent does, unless you turned their updates off.</dd></div>
+      <div><dt>Adding another agent</dt><dd>The public registry of the Agent Client Protocol, for the list, and the address each maker gives there.</dd></div>
+      <div><dt>Language servers</dt><dd>GitHub, npm and Node.js, when you ask Arin to install one.</dd></div>
+      <div><dt>Completions</dt><dd>GitHub Copilot, once you turn it on and sign in, or the address of a model of your own. The text around the caret goes with each request.</dd></div>
+      <div><dt>Models by API</dt><dd>OpenRouter or the address you set, for the list of models and their prices, only in profiles that use one.</dd></div>
+      <div><dt>Your repositories</dt><dd>Wherever your Git remotes are, with your own Git and your own credentials.</dd></div>
+      <div><dt>Pictures in Markdown</dt><dd>The site a picture is on, when you preview a document that shows it.</dd></div>
+    </dl>
+
+    <h3>Your other machines</h3>
+    <p>This is off until you turn it on. Two machines that you have paired talk directly, over your network or your VPN, through an encrypted channel. Nothing goes through us. The one you look from keeps no copy of the other one’s conversations. It keeps its name, its addresses and its key.</p>
+
+    <h3 id="phone">Arin on your phone</h3>
+    <p>The apps for iPhone and Android are not out yet. They talk to Arin on your own computers, over your network or your VPN. This page will say what they do with your data before they come out.</p>
+
+    <h3>Agents make mistakes</h3>
+    <p>An agent can write, change and delete files, and run commands, with the permission you give it. Arin shows you what it asks for and what it did, but the decision is yours. Review its work, and keep yours in Git.</p>
+  </section>
+
+  <section aria-labelledby="site">
+    <h2 id="site">This site</h2>
+    <p>arin.sh has no cookies, no analytics and no trackers, and it stores nothing on your device to recognise you.</p>
+    <p>GitHub hosts it and Cloudflare delivers and protects it. To do that they receive your IP address and the technical details of each request, such as your browser, the page and the time, and they keep records for security. Some browsers also tell Cloudflare when a connection to the site fails. GitHub does not show us its records. Cloudflare shows us traffic totals and, for the requests it stops as possible attacks, where they came from.</p>
+    <h3>When you write to us</h3>
+    <p>We use your address and what you tell us to answer you, and for nothing else. Our email is run by Google. We delete messages when they are no longer needed for what you wrote about, unless a law makes us keep them.</p>
+  </section>
+
+  <section aria-labelledby="company">
+    <h2 id="company">Who we are</h2>
+    <dl class="who">
+      <dt>Company</dt><dd>Long Rain LLC, a limited liability company</dd>
+      <dt>Registered in</dt><dd>The State of New Mexico, United States, with number 0008146043, since November 24, 2026</dd>
+      <dt>Address</dt><dd>4204 Briarberry Lane, Tampa, Florida 33624, United States</dd>
+      <dt>Tax number (EIN)</dt><dd>Applied for. It will be here when we have it.</dd>
+      <dt>Email</dt><dd><!--email_off--><a href="mailto:hello@longrain.io">hello@longrain.io</a><!--/email_off--></dd>
+      <dt>Security reports</dt><dd><!--email_off--><a href="mailto:security@longrain.io">security@longrain.io</a><!--/email_off--></dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="rights">
+    <h2 id="rights">Your rights</h2>
+    <p>Long Rain LLC is responsible for the data described under “This site” (the “controller”, in the words of the law). We rely on our legitimate interest in keeping the site online and safe, and in answering those who write to us. We do not sell your data, and we make no profiles or automated decisions with it.</p>
+    <p>You can ask us for a copy of your data, to correct it, to delete it, to limit how we use it or to move it elsewhere, and you can object to our using it. Write to <!--email_off--><a href="mailto:hello@longrain.io">hello@longrain.io</a><!--/email_off-->. You can also complain to the data protection authority of your country. For the European Union, they are <a href="https://www.edpb.europa.eu/about-edpb/our-members_en">all on this list</a>.</p>
+    <p>GitHub, Cloudflare and Google may handle data in the United States and other countries, and take part in the <span class="nw">EU–US</span> Data Privacy Framework. The rest is in their own policies: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> and <a href="https://policies.google.com/privacy">Google</a>.</p>
+  </section>
+
+  <section aria-labelledby="licence">
+    <h2 id="licence">Licence</h2>
+    <p>Arin is still being made. When it comes out, Arin for your computer will be free software, under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License, version 3 or later</a>. The parts written by others keep their own licences. What this site says about Arin may change before then.</p>
+    <p>The text, the film and the pictures of this site are © 2026 Long Rain LLC, the New Mexico company named above.</p>
+  </section>
+
+  <section aria-labelledby="names">
+    <h2 id="names">Names</h2>
+    <p>Apple, Mac, macOS, iPhone and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries and regions. Android is a trademark of Google LLC. Linux is the registered trademark of Linus Torvalds in the U.S. and other countries. Windows is a trademark of the Microsoft group of companies. Claude Code, Codex, GitHub Copilot, Gemini, Visual Studio Code and the other product names belong to their owners, who have no part in Arin and do not endorse it.</p>
+    <p>Arin the editor has nothing to do with ARIN, the American Registry for Internet Numbers.</p>
+  </section>
+
+  <p class="when">Last changed on December 23, 2026.</p>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p class="line"><span class="sp">© 2026 Long Rain LLC</span>
+    <a href="https://longrain.io/">Long Rain</a>
+    <a href="https://github.com/thelongrain">GitHub</a>
+    <a href="/legal.html" aria-current="page">Legal and privacy</a></p>
+  <p class="fine">Claude Code, Codex, VS Code and the other names on this page belong to their owners. Arin is not affiliated with them.</p>
+</footer>
+
+<script>
+// The menu, on a phone.
+(function () {
+  var b = document.getElementById("more"), l = document.getElementById("links");
+  function set(on) {
+    b.setAttribute("aria-expanded", on);
+    b.setAttribute("aria-label", on ? "Close the menu" : "Menu");
+    l.classList.toggle("open", on);
+  }
+  b.addEventListener("click", function () { set(b.getAttribute("aria-expanded") !== "true"); });
+  l.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && l.classList.contains("open")) { set(false); b.focus(); } });
+  document.addEventListener("click", function (e) { if (!e.target.closest("nav")) set(false); });
+})();
+
+</script>
+</body>
+</html>

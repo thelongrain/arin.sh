@@ -1,0 +1,207 @@
+/* The page is dark and the bird is its only light: the cyan is the bird's,
+   the main action's and Arin's own bar; nothing else glows. Where the bird
+   goes, the edge of what it points at is lit from there. */
+:root{
+  --bg:#02050c; --panel:#070d17; --slab:#18222e;
+  --ink:#e8f7f9; --soft:#b7cbd4; --mute:#8ba1ae; --line:rgba(120,225,240,.13);
+  --c1:#0beafa; --c2:#54f5e8; --on-c:#012027; --ask:#f3b558;
+  --glow:25,211,230;
+  --bx:32vw; --by:36vh;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@property --r{syntax:"<length>";inherits:false;initial-value:0px}
+@property --lit{syntax:"<number>";inherits:true;initial-value:0}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+p,dl,ol,ul,figure{margin:0;padding:0}
+:focus-visible{outline:2px solid var(--c2);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1200px,100% - 48px);margin-inline:auto}
+.wide{width:min(1320px,100% - 32px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:.94em}
+.link{color:var(--soft);text-decoration:underline;text-decoration-color:rgba(183,203,212,.4);text-decoration-thickness:1px;text-underline-offset:.24em}
+.link:hover{color:var(--ink);text-decoration-color:var(--ink)}
+.nw{white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:20;background:var(--c2);color:var(--on-c);padding:10px 16px;border-radius:8px;font-weight:600}
+.skip:focus{top:12px}
+
+/* --- nav --- */
+nav{display:flex;align-items:center;gap:30px;padding:24px 0;font-size:15px;color:var(--mute)}
+nav .brand{margin-right:auto;display:block;line-height:0;padding:10px 0}
+nav .brand svg{display:block;height:22px;width:auto;fill:var(--ink)}
+nav ul{display:flex;align-items:center;gap:30px;list-style:none}
+nav a:hover{color:var(--ink)}
+nav .gh{display:block;color:var(--ink);border:1px solid var(--line);padding:6px 15px;border-radius:999px}
+nav .gh:hover{border-color:rgba(120,225,240,.4)}
+nav .more{display:none}
+.hush{width:44px;height:44px;margin:-10px -15px -10px -14px;padding:15px;border:0;background:none;color:var(--mute);line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hush[hidden]{display:none}
+.hush:hover{color:var(--ink)}
+.hush svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hush .off,.is-paused .hush .on{display:none}
+.is-paused .hush .off{display:inline}
+.js.is-paused .bob{animation-play-state:paused}
+
+/* --- hero: the bird, one line, and the app right under them --- */
+.hero{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,60px);padding:8px 0 clamp(40px,5vw,64px)}
+/* (Never what the browser holds the scroll by: Safari would follow it as it flies.) */
+.bird-slot{position:relative;z-index:6;justify-self:end;width:min(100%,430px);aspect-ratio:760/640;pointer-events:none;overflow-anchor:none}
+.trip{position:absolute;inset:0;transform-origin:%%BEAK_X%%% %%BEAK_Y%%%}
+.halo{position:absolute;inset:-26%;background:radial-gradient(closest-side,rgba(var(--glow),.15),rgba(var(--glow),0));pointer-events:none}
+/* Away from its place it flies over the app: some dark goes with it, so that it reads. */
+.trip::before{content:"";position:absolute;inset:-14%;background:radial-gradient(closest-side,rgba(2,5,12,.86),rgba(2,5,12,.62) 55%,rgba(2,5,12,0));opacity:var(--away,0);transition:opacity .3s}
+.bird{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px rgba(var(--glow),.55)) drop-shadow(0 0 22px rgba(var(--glow),.22))}
+h1{font-size:clamp(36px,5.4vw,68px);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:700;text-wrap:balance}
+.lede{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:var(--soft);max-width:33em;margin:0 0 30px;text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.btn{display:inline-flex;align-items:center;padding:13px 24px;border-radius:10px;font-weight:600;font-size:16px;background:linear-gradient(90deg,var(--c1),var(--c2));color:var(--on-c);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.req{margin:20px 0 0;font-size:14px;color:var(--mute)}
+
+/* --- a picture of the app, its edge lit from where the bird is --- */
+.shot{position:relative;--lx:16%;--ly:0%;border-radius:14px;transition:--lit .7s ease}
+.shot::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:radial-gradient(420px 320px at var(--lx) var(--ly),rgba(84,245,232,calc(.95*var(--lit))),rgba(84,245,232,calc(.12*var(--lit))) 70%,transparent),linear-gradient(rgba(120,225,240,.15),rgba(120,225,240,.15));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.shot.lit{--lit:1}
+.shot img,.shot video{display:block;width:100%;height:auto;border-radius:inherit;background:#0a0a0b}
+.shot picture{display:block;border-radius:inherit}
+.shot>picture>img,.film>video:first-child{box-shadow:0 30px 90px rgba(0,0,0,.6)}
+
+/* --- the film: a turn, which stops where the agent asks --- */
+.film{aspect-ratio:2040/1276}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film .deny{opacity:0;visibility:hidden}
+.film.denied .deny{opacity:1;visibility:visible}
+.toggle{position:absolute;z-index:3;right:1%;bottom:4.2%;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(7,13,23,.78);cursor:pointer;padding:0;opacity:.8;transition:opacity .15s}
+.toggle:hover,.toggle:focus-visible{opacity:1}
+.toggle svg{width:14px;height:14px;fill:var(--ink)}
+.toggle .pl,.toggle.paused .pa{display:none}
+.toggle.paused .pl{display:block}
+/* The card's own buttons, made real over the film. */
+.answers{position:absolute;inset:0;z-index:2;pointer-events:none}
+.answers[hidden]{display:none}
+.answers button{position:absolute;left:var(--x);top:79.75%;width:4.75%;height:2.95%;padding:0;border:0;background:none;border-radius:6px;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 1.5px rgba(243,181,88,.9),0 0 22px rgba(243,181,88,.35);animation:asks 1.7s ease-in-out infinite}
+.answers button::after{content:"";position:absolute;inset:-12px -4px}
+.answers button:hover,.answers button:focus-visible{background:rgba(243,181,88,.22);animation:none}
+.answers .b1{--x:60%}.answers .b2{--x:65.12%}.answers .b3{--x:70.27%}
+@keyframes asks{50%{box-shadow:0 0 0 1.5px rgba(243,181,88,.45),0 0 10px rgba(243,181,88,.12)}}
+
+.chaps{list-style:none;margin:26px 0 0;padding:0 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px}
+.chaps button{display:block;width:100%;padding:0 0 4px;border:0;background:none;text-align:left;cursor:pointer}
+.chaps button:disabled{cursor:default}
+.chaps i{display:block;height:2px;border-radius:2px;background:rgba(120,225,240,.16);overflow:hidden;margin-bottom:16px}
+.chaps i::after{content:"";display:block;height:100%;background:var(--c2);transform:scaleX(var(--p,0));transform-origin:0 50%}
+.chaps b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px;color:var(--ink)}
+.chaps span{display:block;font-size:15px;line-height:1.5;color:var(--mute)}
+.js .chaps b{color:var(--mute);transition:color .2s}
+.js .chaps .on b,.js .chaps button:hover b{color:var(--ink)}
+.js .chaps .on span{color:var(--soft)}
+.chaps .on.asks i::after{background:var(--ask)}
+.chaps .yours{display:none}
+.js .chaps .yours{display:inline}
+.chaps .on.asks .yours{color:var(--ask)}
+.now{display:none}
+.made{margin:22px 8px 0;font-size:14px;color:var(--mute)}
+
+/* --- sections --- */
+section{padding:clamp(96px,12vw,170px) 0 0}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:clamp(36px,4.4vw,60px)}
+h2{font-size:clamp(34px,4.8vw,60px);line-height:1.03;letter-spacing:-.035em;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--soft);font-size:18px;max-width:34em;text-wrap:pretty}
+.sub+.sub{margin-top:1em}
+.src{margin:22px 0 0;font-size:14.5px;color:var(--mute);max-width:62em;text-wrap:pretty}
+.notes h3+p,.facts p{color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+
+/* Any agent: their names, said in one breath. */
+.names{margin:clamp(30px,3.6vw,48px) 0 0;font-size:clamp(25px,3.35vw,43px);line-height:1.24;letter-spacing:-.025em;font-weight:500;color:var(--mute);max-width:26em;text-wrap:pretty}
+.names b{font-weight:500;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 56px;margin-top:clamp(40px,5vw,68px)}
+
+/* Several at once: what is said under each pane is about that pane. */
+.fleet .notes{display:grid;grid-template-columns:28.6fr 28.7fr 28.7fr 14fr;margin-top:26px}
+.fleet .notes div{padding:0 28px 0 1.3%}
+
+/* Two Macs, one conversation: the one at hand in front of the one that works. */
+.pair{display:grid;grid-template-columns:repeat(24,minmax(0,1fr))}
+.pair .there{grid-area:1/8/2/25;align-self:start}
+.pair .there img:first-child{opacity:.62;transition:opacity .5s}
+.pair .here{grid-area:1/1/2/13;margin-top:clamp(70px,11vw,150px);z-index:2}
+.pair .here::before{content:"";position:absolute;inset:-34px;border-radius:44px;background:radial-gradient(closest-side,rgba(2,5,12,.95) 82%,rgba(2,5,12,0));z-index:-1}
+.pair .after{position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.pair .there .after{transition:opacity .5s .3s}
+.pair.done .after{opacity:1}
+.pair.done .there img:first-child{opacity:1}
+.pair .there{--lx:84%;--ly:30%}
+.pair.done .there{--lit:1}
+.pair .said{position:relative;z-index:3;grid-area:2/13/3/25;margin:-54px 0 0 28px;min-height:3em;color:var(--soft);font-size:17px;outline-offset:6px}
+.allow{position:absolute;z-index:2;left:2.2%;top:78.3%;width:8.9%;height:4.2%;padding:0;border:0;background:none;border-radius:7px;cursor:pointer;box-shadow:0 0 0 1.5px rgba(243,181,88,.9),0 0 22px rgba(243,181,88,.35);animation:asks 1.7s ease-in-out infinite}
+.allow[hidden]{display:none}
+.allow::after{content:"";position:absolute;inset:-12px -4px}
+.allow:hover,.allow:focus-visible{background:rgba(243,181,88,.22);animation:none}
+.is-paused .allow,.is-paused .answers button{animation:none}
+.four{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px;margin-top:clamp(40px,4.6vw,64px)}
+.four p{color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+.next{margin-top:clamp(36px,4vw,56px);padding-top:26px;border-top:1px solid var(--line);font-size:clamp(20px,2.1vw,27px);line-height:1.38;letter-spacing:-.015em;color:var(--mute);max-width:none;text-wrap:pretty}
+.next b{font-weight:500;color:var(--ink)}
+
+/* The map and the review: words beside a picture. */
+.beside{display:grid;align-items:center;gap:36px clamp(40px,5.4vw,84px)}
+.beside.r{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr)}
+.beside.l{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.beside h2{font-size:clamp(32px,3.9vw,50px);margin-bottom:22px}
+.beside .sub{font-size:17.5px}
+
+/* Features: what else is in it, as a list. */
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 72px}
+.list div{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:4px 20px;padding:19px 0;border-top:1px solid var(--line)}
+.list dt{font-weight:600;letter-spacing:-.01em}
+.list dd{margin:0;color:var(--mute);font-size:15.5px;line-height:1.5}
+
+/* Footprint: the two bars, to scale. */
+.scale{--h:clamp(60px,10.5vw,132px)}
+.scale .who{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.scale .who b{color:var(--ink);font-weight:600}
+.row{position:relative;height:var(--h);display:flex;align-items:center;margin-bottom:30px}
+.fig{font-size:calc(var(--h)*.8);font-weight:700;letter-spacing:-.045em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row.arin .fill{flex:none;width:3.2%;min-width:6px;height:100%;border-radius:5px;background:linear-gradient(180deg,var(--c2),var(--c1))}
+.row.arin .fig{margin-left:.22em}
+.row.other .fill{position:absolute;inset:0;border-radius:5px;background:var(--slab)}
+.row.other .fig{position:relative;margin-left:auto;padding-right:.2em;color:var(--soft)}
+@supports (animation-timeline:view()){
+  /* The other bar starts as short as Arin's and keeps going as you scroll. */
+  .row.other .fill{animation:grow linear both;animation-timeline:view();animation-range:entry 20% cover 42%}
+  .row.other .fig{animation:show linear both;animation-timeline:view();animation-range:cover 38% cover 45%}
+  @keyframes grow{from{clip-path:inset(0 96.8% 0 0 round 5px)}to{clip-path:inset(0 0 0 0 round 5px)}}
+  @keyframes show{from{opacity:0}}
+}
+
+/* Get it. */
+.get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 64px;align-items:start}
+.get .sub{margin-top:22px}
+.term{position:relative}
+pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px;font:14.5px/1.8 var(--mono);color:#cfe6ec;overflow-x:auto}
+pre .c{color:var(--mute)}
+pre .p{color:var(--mute);user-select:none;-webkit-user-select:none}
+.copy{position:absolute;top:10px;right:10px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:13px;color:var(--soft);cursor:pointer}
+.copy:hover{color:var(--ink);border-color:rgba(120,225,240,.4)}
+.get .req{margin-top:18px;line-height:1.65}
+.dl{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;color:var(--mute);font-size:15px}
+.get .sum{margin-top:6px;overflow-wrap:anywhere}
+.soon{margin:0;display:grid;gap:24px}
+.soon dt{font-weight:600}
+.soon dd{margin:4px 0 0;color:var(--mute);font-size:15.5px;line-height:1.5;text-wrap:pretty}
+.terms{grid-column:1/-1;margin:0;padding-top:8px}
+
+footer{margin-top:clamp(72px,9vw,120px);border-top:1px solid var(--line);padding:30px 0 46px;color:var(--mute);font-size:14.5px}
+footer .line{display:flex;gap:10px 26px;flex-wrap:wrap;align-items:center}
+footer .sp{margin-right:auto}
+footer a:hover{color:var(--ink)}
+footer .fine{margin-top:16px;font-size:13.5px;max-width:62em}
+/* The flash, once more, when the beak answers. */
+.spark.again::before,.spark.again::after,.spark.again b{animation-delay:0s}
+.spark.again{scale:2.2}
