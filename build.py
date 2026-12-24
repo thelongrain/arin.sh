@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the site: index.html, legal.html, llms.txt and favicon.svg, from src/ (the
 two pages, the styles and scripts, which go inside them) and the logo's traced
-shapes (src/shapes.json, a copy of Arin's packaging/logo/shapes.json). The bird is drawn in parts — body, tail, the
+shapes (src/shapes.json, a copy of Arin's packaging/logo/shapes.json: the bird alone, without the code symbols it once had on its wings). The bird is drawn in parts — body, tail, the
 back wing, the front wing's three feathers — so the page can flap them.
 
     python3 build.py              the site
@@ -15,12 +15,12 @@ S = json.load(open(os.path.join(here, "src", "shapes.json")))
 
 # The bird's outlines (shapes.json's "bird", in its order), by part.
 PARTS = {
-    "BODY": [4, 6, 8, 14, 16, 17, 18],
-    "TAIL": [15],
+    "BODY": [2, 4, 5],  # its outline, its eye, the line of its neck
+    "TAIL": [7],
     "WING_BACK": [0],
-    "FEATHER_1": [1, 2, 3],
-    "FEATHER_2": [5, 7, 9, 10],
-    "FEATHER_3": [11, 12, 13],
+    "FEATHER_1": [1],
+    "FEATHER_2": [3],
+    "FEATHER_3": [6],
 }
 
 
@@ -72,7 +72,7 @@ fill["WORD"] = open(os.path.join(here, "src", "name.path")).read().strip()  # th
 fill["BIRD_GRADIENT"] = gradient("bg", S["bird_gradient"])
 # The beak's tip, where the flash is: in percent of the bird's box.
 VB = (270, 180, 760, 640)
-tip = max(S["bird"][4], key=lambda p: p[0])
+tip = max(S["bird"][PARTS["BODY"][0]], key=lambda p: p[0])
 fill["BEAK_X"] = f"{(tip[0] - VB[0]) / VB[2] * 100:.2f}"
 fill["BEAK_Y"] = f"{(tip[1] - VB[1]) / VB[3] * 100:.2f}"
 
